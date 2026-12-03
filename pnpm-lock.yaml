@@ -31,6 +31,27 @@ importers:
         specifier: ^3
         version: 3.2.7(tsx@4.23.15)
 
+  packages/circuits:
+    dependencies:
+      '@tripwire/sdk':
+        specifier: workspace:*
+        version: link:../sdk
+      bnn2tape:
+        specifier: workspace:*
+        version: link:../bnn2tape
+      viem:
+        specifier: ^2
+        version: 2.58.8(typescript@5.9.3)
+    devDependencies:
+      tsx:
+        specifier: ^4
+        version: 4.23.15
+      vitest:
+        specifier: ^3
+        version: 3.2.7(tsx@4.23.15)
+
+  packages/sdk: {}
+
 packages:
 
   '@adraffy/ens-normalize@1.11.1':

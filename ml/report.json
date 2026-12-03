@@ -1,0 +1,41 @@
+{
+  "hidden": 12,
+  "train_rows": 2033,
+  "test_rows": 457,
+  "test": {
+    "risky": {
+      "precision": 0.87,
+      "recall": 0.981,
+      "tp": 315,
+      "fp": 47,
+      "fn": 6,
+      "tn": 89
+    },
+    "scam": {
+      "precision": 0.96,
+      "recall": 0.894,
+      "tp": 287,
+      "fp": 12,
+      "fn": 34,
+      "tn": 124
+    }
+  },
+  "train": {
+    "risky": {
+      "precision": 0.9,
+      "recall": 0.969,
+      "tp": 1491,
+      "fp": 166,
+      "fn": 47,
+      "tn": 329
+    },
+    "scam": {
+      "precision": 0.971,
+      "recall": 0.886,
+      "tp": 1362,
+      "fp": 40,
+      "fn": 176,
+      "tn": 455
+    }
+  }
+}

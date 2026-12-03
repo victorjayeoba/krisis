@@ -1,6 +1,6 @@
 // Gate 1 check on a local anvil fork of X Layer: mint transistors, tape out a
 // compiled BNN, run eval on the real processor, compare with forward(), measure gas.
-// Usage: tsx scripts/fork-check.ts [processor] [inputs] [hidden] [vectors]
+// Usage: tsx scripts/fork-check.ts [processor] [inputs] [hidden] [vectors] [weights.json preds.json]
 import {
   createTestClient,
   createPublicClient,
@@ -13,6 +13,7 @@ import {
   type Hex,
 } from "viem";
 import { privateKeyToAccount, generatePrivateKey } from "viem/accounts";
+import { readFileSync } from "node:fs";
 import { compile, forward, type Bnn } from "../src/bnn.ts";
 import { encode, pack, unpack } from "../src/tap02.ts";
 
@@ -22,6 +23,8 @@ const [
   nInS = "32",
   nHidS = "8",
   nVecS = "50",
+  weightsPath,
+  predsPath,
 ] = process.argv.slice(2);
 const cpu = proc as Hex;
 
@@ -51,6 +54,16 @@ const net: Bnn = {
     thresholds: Array.from({ length: out }, () => Math.floor(sizes[k] / 2 + (r() - 0.5) * 4)),
   })),
 };
+const trained: Bnn | undefined = weightsPath
+  ? JSON.parse(readFileSync(weightsPath, "utf8"))
+  : undefined;
+const preds: { x: number[]; out: number[] }[] = predsPath
+  ? JSON.parse(readFileSync(predsPath, "utf8"))
+  : [];
+if (trained) {
+  Object.assign(net, trained);
+  sizes[0] = trained.inputs;
+}
 const nl = compile(net);
 const gates = nl.gates.length;
 
@@ -130,7 +143,9 @@ console.log(
 let mismatches = 0;
 let gasMax = 0n;
 for (let t = 0; t < Number(nVecS); t++) {
-  const x = Array.from({ length: sizes[0] }, () => (r() < 0.5 ? 1 : 0));
+  const x = preds.length
+    ? preds[t % preds.length].x
+    : Array.from({ length: sizes[0] }, () => (r() < 0.5 ? 1 : 0));
   const out = await pub.readContract({
     address: cpu,
     abi: P,

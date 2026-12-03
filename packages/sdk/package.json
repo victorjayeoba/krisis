@@ -1,0 +1,6 @@
+{
+  "name": "@tripwire/sdk",
+  "private": true,
+  "type": "module",
+  "main": "src/layout.ts"
+}

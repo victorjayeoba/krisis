@@ -12,7 +12,7 @@ function rng(seed: number) {
 function randomNet(r: () => number, sizes: number[]): Bnn {
   const layers = sizes.slice(1).map((out, k) => ({
     weights: Array.from({ length: out }, () =>
-      Array.from({ length: sizes[k] }, () => (r() < 0.5 ? 1 : -1) as 1 | -1),
+      Array.from({ length: sizes[k] }, () => (r() < 0.25 ? 0 : r() < 0.5 ? 1 : -1) as 1 | 0 | -1),
     ),
     thresholds: Array.from({ length: out }, () => Math.floor(r() * (sizes[k] + 2))),
   }));

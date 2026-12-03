@@ -1,0 +1,17 @@
+{
+  "name": "@tripwire/circuits",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tripwire/sdk": "workspace:*",
+    "bnn2tape": "workspace:*",
+    "viem": "^2"
+  },
+  "devDependencies": {
+    "tsx": "^4",
+    "vitest": "^3"
+  }
+}

@@ -44,10 +44,16 @@ export class Builder {
   }
 
   and(a: number, b: number): number {
+    if (a === ZERO || b === ZERO) return ZERO;
+    if (a === ONE) return b;
+    if (b === ONE) return a;
     return this.not(this.nand(a, b));
   }
 
   or(a: number, b: number): number {
+    if (a === ONE || b === ONE) return ONE;
+    if (a === ZERO) return b;
+    if (b === ZERO) return a;
     return this.nand(this.not(a), this.not(b));
   }
 

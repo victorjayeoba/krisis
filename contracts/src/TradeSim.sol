@@ -6,6 +6,20 @@ interface IERC20 {
     function transfer(address, uint256) external returns (bool);
 }
 
+interface IV2Router {
+    function getAmountsOut(
+        uint256 amountIn,
+        address[] calldata path
+    ) external view returns (uint256[] memory);
+    function swapExactTokensForTokensSupportingFeeOnTransferTokens(
+        uint256 amountIn,
+        uint256 amountOutMin,
+        address[] calldata path,
+        address to,
+        uint256 deadline
+    ) external;
+}
+
 interface IUniswapV3Pool {
     function token0() external view returns (address);
     function swap(
@@ -17,7 +31,7 @@ interface IUniswapV3Pool {
     ) external returns (int256, int256);
 }
 
-/// @notice Buys then sells a token on a Uniswap v3 pool inside a call that always reverts,
+/// @notice Buys then sells a token on a Uniswap v3 pool or a v2-style router inside a call that always reverts,
 ///         so it measures taxes and whether the token can be sold without moving any funds.
 ///         Needs a small float of the base token (e.g. WOKB) held by this contract.
 contract TradeSim {
@@ -34,20 +48,83 @@ contract TradeSim {
     uint160 private constant MIN_SQRT = 4295128740;
     uint160 private constant MAX_SQRT = 1461446703485210103287273052203988822378723970341;
 
+    /// @dev Caps what a hostile token can burn inside the simulation.
+    uint256 private constant SIM_GAS = 3_000_000;
+
     address private activePool;
 
     function simulate(
         address pool,
         address base,
         uint256 amountIn
-    ) external returns (Result memory r) {
-        try this.run(pool, base, amountIn) {} catch (bytes memory data) {
-            if (data.length == 4 + 128 && bytes4(data) == SimResult.selector) {
-                assembly {
-                    data := add(data, 4)
-                }
-                return abi.decode(data, (Result));
+    ) external returns (Result memory) {
+        try this.run{gas: SIM_GAS}(pool, base, amountIn) {} catch (bytes memory data) {
+            return _decode(data);
+        }
+    }
+
+    function simulateV2(
+        address router,
+        address base,
+        address token,
+        uint256 amountIn
+    ) external returns (Result memory) {
+        try this.runV2{gas: SIM_GAS}(router, base, token, amountIn) {} catch (bytes memory data) {
+            return _decode(data);
+        }
+    }
+
+    /// @dev Only callable by this contract, always reverts with SimResult.
+    function runV2(address router, address base, address token, uint256 amountIn) external {
+        if (msg.sender != address(this)) revert Unauthorized();
+        Result memory r;
+        uint256 got;
+        (r.bought, r.buyTaxBps, got) = _swapV2(router, base, token, amountIn);
+        if (r.bought) (r.sold, r.sellTaxBps, ) = _swapV2(router, token, base, got);
+        revert SimResult(r);
+    }
+
+    /// @dev Router swap that tolerates transfer taxes; tax = shortfall vs the router's quote.
+    function _swapV2(
+        address router,
+        address tokenIn,
+        address tokenOut,
+        uint256 amountIn
+    ) private returns (bool ok, uint16 taxBps, uint256 got) {
+        address[] memory path = new address[](2);
+        (path[0], path[1]) = (tokenIn, tokenOut);
+        uint256 quoted;
+        try IV2Router(router).getAmountsOut(amountIn, path) returns (uint256[] memory a) {
+            quoted = a[1];
+        } catch {
+            return (false, 0, 0);
+        }
+        (bool approved, ) = tokenIn.call(
+            abi.encodeWithSignature("approve(address,uint256)", router, amountIn)
+        );
+        if (!approved) return (false, 0, 0);
+        uint256 before = IERC20(tokenOut).balanceOf(address(this));
+        try
+            IV2Router(router).swapExactTokensForTokensSupportingFeeOnTransferTokens(
+                amountIn,
+                0,
+                path,
+                address(this),
+                block.timestamp
+            )
+        {
+            got = IERC20(tokenOut).balanceOf(address(this)) - before;
+            ok = got > 0;
+            taxBps = _taxBps(quoted, got);
+        } catch {}
+    }
+
+    function _decode(bytes memory data) private pure returns (Result memory r) {
+        if (data.length == 4 + 128 && bytes4(data) == SimResult.selector) {
+            assembly {
+                data := add(data, 4)
             }
+            r = abi.decode(data, (Result));
         }
     }
 
