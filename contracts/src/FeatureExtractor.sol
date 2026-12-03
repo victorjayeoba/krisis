@@ -66,10 +66,16 @@ contract FeatureExtractor {
         if (bits & OWNER != 0 && _ownerLive(token)) bits |= FeatureBits.OWNER_LIVE;
     }
 
-    function _ownerLive(address token) private view returns (bool) {
-        (bool ok, address o) = _readAddress(token, 0x8da5cb5b); // owner()
+    /// @notice The token's owner via owner() or getOwner(), or zero if none or renounced.
+    function tokenOwner(address token) public view returns (address o) {
+        bool ok;
+        (ok, o) = _readAddress(token, 0x8da5cb5b); // owner()
         if (!ok) (ok, o) = _readAddress(token, 0x893d20e8); // getOwner()
-        return ok && o != address(0);
+        if (!ok) o = address(0);
+    }
+
+    function _ownerLive(address token) private view returns (bool) {
+        return tokenOwner(token) != address(0);
     }
 
     /// @dev Copies at most 32 bytes back, so a hostile token cannot return-bomb us.

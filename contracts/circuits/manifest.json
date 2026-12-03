@@ -1,0 +1,26 @@
+{
+  "c1": {
+    "nIn": 44,
+    "nOut": 9,
+    "nands": 175,
+    "latches": 0
+  },
+  "c2": {
+    "nIn": 21,
+    "nOut": 2,
+    "nands": 1389,
+    "latches": 0
+  },
+  "c3": {
+    "nIn": 1,
+    "nOut": 1,
+    "nands": 5,
+    "latches": 1
+  },
+  "c4": {
+    "nIn": 10,
+    "nOut": 2,
+    "nands": 40,
+    "latches": 0
+  }
+}
