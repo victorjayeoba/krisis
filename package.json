@@ -1,0 +1,13 @@
+{
+  "name": "tripwire",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "pnpm -r test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "^3",
+    "prettier-plugin-solidity": "^2"
+  }
+}

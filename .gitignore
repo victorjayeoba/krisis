@@ -1,0 +1,13 @@
+node_modules
+.ref
+out
+cache
+broadcast
+.env
+.env.*
+.DS_Store
+.venv
+__pycache__
+ml/data
+dist
+.next

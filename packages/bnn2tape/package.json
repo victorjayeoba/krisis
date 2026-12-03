@@ -1,0 +1,11 @@
+{
+  "name": "bnn2tape",
+  "version": "0.0.1",
+  "description": "Compile binarized neural networks into TapeOut TAP-02 circuits",
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": { "test": "vitest run" },
+  "dependencies": { "viem": "^2" },
+  "devDependencies": { "vitest": "^3", "tsx": "^4", "typescript": "^5" }
+}
