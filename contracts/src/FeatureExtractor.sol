@@ -55,11 +55,17 @@ contract FeatureExtractor {
                     s := shr(224, mload(add(add(code, 0x21), i)))
                 }
                 bits |= _category(s);
-            } else if (op == 0xf4) bits |= FeatureBits.DELEGATECALL;
-            else if (op == 0xff) bits |= FeatureBits.SELFDESTRUCT;
-            else if (op == 0x32) bits |= FeatureBits.ORIGIN;
-            else if (op == 0xf0 || op == 0xf5) bits |= FeatureBits.CREATE;
-            else if (op == 0xf2) bits |= FeatureBits.CALLCODE;
+            } else if (op == 0xf4) {
+                bits |= FeatureBits.DELEGATECALL;
+            } else if (op == 0xff) {
+                bits |= FeatureBits.SELFDESTRUCT;
+            } else if (op == 0x32) {
+                bits |= FeatureBits.ORIGIN;
+            } else if (op == 0xf0 || op == 0xf5) {
+                bits |= FeatureBits.CREATE;
+            } else if (op == 0xf2) {
+                bits |= FeatureBits.CALLCODE;
+            }
             // skip PUSH data so it is never read as opcodes
             i += (op >= 0x60 && op <= 0x7f) ? op - 0x5e : 1;
         }

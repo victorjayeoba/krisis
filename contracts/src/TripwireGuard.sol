@@ -6,11 +6,24 @@ import {TradeSim, IERC20, IV2Router} from "./TradeSim.sol";
 
 interface ITapeoutProcessor {
     function eval(uint256 id, bytes calldata inputs) external view returns (bytes memory);
-    function step(
-        uint256 id,
-        bytes calldata state,
-        bytes calldata inputs
-    ) external view returns (bytes memory newState, bytes memory outputs);
+    function step(uint256 id, bytes calldata state, bytes calldata inputs)
+        external
+        view
+        returns (bytes memory newState, bytes memory outputs);
+    function circuitInfo(uint256 id) external view returns (uint256 nIn, uint256 nOut, uint256 latches, uint256 gates);
+    function ownerOf(uint256 id) external view returns (address);
+}
+
+interface ITapeSend {
+    function send(address circuits, uint256 tokenId, bytes32 to, bytes32 ref, bytes calldata payload)
+        external
+        returns (uint256);
+    function endpointOf(address container) external view returns (bytes32);
+}
+
+interface IContainerOpener {
+    function open(address circuits, uint256 tokenId) external payable;
+    function accountOf(address circuits, uint256 tokenId) external view returns (address);
 }
 
 interface IV2Factory {
@@ -45,7 +58,8 @@ contract TripwireGuard {
         bool deployerMarked;
         bool risky;
         bool scam;
-        address deployer;
+        address owner;
+        address creator;
         address router;
     }
 
@@ -59,13 +73,22 @@ contract TripwireGuard {
         bool scam
     );
     event Flagged(address indexed token, address indexed deployer);
-    event DetectorSet(uint256 detectorId);
+    event Alerted(address indexed token, uint256 inboxIndex);
+    event AlertFailed(address indexed token);
+    event DetectorSet(uint256 detectorId, address author);
+    event Swapped(address indexed user, address indexed token, uint256 amountIn, uint256 fee);
 
     error Blocked(address token);
     error NotScam(address token);
     error NoV2Pool(address token);
+    error NotCreator(address token, address creator);
     error NotOwner();
+    error NotMarket();
+    error MarketSet();
+    error NotHolder();
     error Reentrant();
+
+    uint256 public constant FEE_BPS = 10;
 
     ITapeoutProcessor public immutable cpu;
     FeatureExtractor public immutable fx;
@@ -78,7 +101,11 @@ contract TripwireGuard {
     uint256 public immutable simAmount;
 
     address public owner;
+    address public market;
     uint256 public detectorId;
+    address public modelAuthor;
+    ITapeSend public hub;
+    bytes32 public alertInbox;
     Venue[] public venues;
     mapping(address => bytes) public deployerState;
     bool private locked;
@@ -99,53 +126,58 @@ contract TripwireGuard {
         owner = msg.sender;
     }
 
-    /// @dev Upgrade path for a better detector circuit. shortcut: owner-set, move to ModelMarket.
-    function setDetector(uint256 id) external {
+    modifier onlyOwner() {
         if (msg.sender != owner) revert NotOwner();
-        detectorId = id;
-        emit DetectorSet(id);
+        _;
     }
 
-    /// @notice Full verdict for a token. Not view (the trade simulation reverts internally), so
-    ///         call it with eth_call to read for free.
-    function check(address token) public returns (Report memory r) {
-        (r.staticBits, r.codeSize) = fx.staticFeatures(token);
-        r.deployer = fx.tokenOwner(token);
-        (r.noPool, r.router, r.trade) = _simulate(token);
-
-        uint256 c1 = _eval(c1Id, _c1Inputs(r), 44);
-        uint256 c2 = _eval(detectorId, (uint256(r.staticBits) & 0x3ffff) | ((c1 & 7) << 18), 21);
-        (r.modelRisky, r.modelScam) = (c2 & 1 == 1, c2 & 2 == 2);
-        r.deployerMarked = r.deployer != address(0) && _marked(r.deployer);
-
-        uint256 c4in = _bit(r.modelRisky, 0) |
-            _bit(r.modelScam, 1) |
-            _bit(r.deployerMarked, 2) |
-            _bit(r.noPool, 3) |
-            _bit(r.trade.bought, 4) |
-            _bit(r.trade.sold, 5) |
-            (((c1 >> 4) & 1) << 6) | // buyTax>=15%
-            (((c1 >> 5) & 1) << 7) | // buyTax>=50%
-            (((c1 >> 7) & 1) << 8) | // sellTax>=15%
-            (((c1 >> 8) & 1) << 9); // sellTax>=50%
-        uint256 v = _eval(c4Id, c4in, 10);
-        (r.risky, r.scam) = (v & 1 == 1, v & 2 == 2);
-        emit Decision(token, detectorId, r.staticBits, r.codeSize, c1, r.risky, r.scam);
+    /// @notice Hands detector upgrades to the model market for good. Callable once.
+    function setMarket(address market_) external onlyOwner {
+        if (market != address(0)) revert MarketSet();
+        market = market_;
     }
 
-    /// @notice Marks a scam token's deployer in C3, so their next token starts as a scam.
-    /// @dev Deployer = the token's owner(). shortcut: misses renounced deployers, use creation
-    ///      tracing when available.
-    function flag(address token) external {
-        Report memory r = check(token);
+    function setDetector(uint256 id, address author) external {
+        if (msg.sender != market) revert NotMarket();
+        (detectorId, modelAuthor) = (id, author);
+        emit DetectorSet(id, author);
+    }
+
+    /// @notice Opens the C4 circuit's container and points scam alerts at its TapeSend inbox.
+    ///         The guard must already hold the C4 circuit NFT.
+    function openAlerts(IContainerOpener opener, ITapeSend hub_) external payable onlyOwner {
+        if (cpu.ownerOf(c4Id) != address(this)) revert NotHolder();
+        address container = opener.accountOf(address(cpu), c4Id);
+        if (msg.value > 0) opener.open{value: msg.value}(address(cpu), c4Id);
+        (hub, alertInbox) = (hub_, hub_.endpointOf(container));
+    }
+
+    /// @notice Full verdict for a token, deployer judged by its owner(). Not view (the trade
+    ///         simulation reverts internally), so call it with eth_call to read for free.
+    function check(address token) public returns (Report memory) {
+        return _check(token, address(0));
+    }
+
+    /// @notice Same, plus a proven creator: `token` must be the CREATE address of `creator` at `nonce`.
+    ///         Catches a marked scammer even after they renounce ownership.
+    function checkWithCreator(address token, address creator, uint256 nonce) public returns (Report memory) {
+        if (createAddress(creator, nonce) != token) revert NotCreator(token, creator);
+        return _check(token, creator);
+    }
+
+    /// @notice Marks a scam token's deployer in C3, so their next token starts as a scam, and posts
+    ///         an alert to the TapeSend inbox. Pass creator = 0 to fall back to owner().
+    function flag(address token, address creator, uint256 nonce) external {
+        Report memory r = creator == address(0) ? check(token) : checkWithCreator(token, creator, nonce);
         if (!r.scam) revert NotScam(token);
-        if (r.deployer == address(0)) return;
-        (bytes memory next, ) = cpu.step(c3Id, deployerState[r.deployer], hex"01");
-        deployerState[r.deployer] = next;
-        emit Flagged(token, r.deployer);
+        _mark(r.creator);
+        if (r.owner != r.creator) _mark(r.owner);
+        emit Flagged(token, r.creator != address(0) ? r.creator : r.owner);
+        _alert(token, r);
     }
 
     /// @notice Buys `token` with `amountIn` of the base token, unless the circuits call it a scam.
+    ///         Takes FEE_BPS, split between the champion model's author and the treasury.
     function safeSwap(address token, uint256 amountIn, uint256 minOut) external {
         if (locked) revert Reentrant();
         locked = true;
@@ -153,16 +185,20 @@ contract TripwireGuard {
         if (r.scam) revert Blocked(token);
         if (r.router == address(0)) revert NoV2Pool(token);
         require(IERC20(base).transferFrom(msg.sender, address(this), amountIn));
-        IERC20(base).approve(r.router, amountIn);
+        uint256 fee = (amountIn * FEE_BPS) / 10_000;
+        if (fee > 0) {
+            uint256 half = modelAuthor == address(0) ? 0 : fee / 2;
+            if (half > 0) require(IERC20(base).transfer(modelAuthor, half));
+            require(IERC20(base).transfer(owner, fee - half));
+        }
+        IERC20(base).approve(r.router, amountIn - fee);
         address[] memory path = new address[](2);
         (path[0], path[1]) = (base, token);
-        IV2Router(r.router).swapExactTokensForTokensSupportingFeeOnTransferTokens(
-            amountIn,
-            minOut,
-            path,
-            msg.sender,
-            block.timestamp
-        );
+        IV2Router(r.router)
+            .swapExactTokensForTokensSupportingFeeOnTransferTokens(
+                amountIn - fee, minOut, path, msg.sender, block.timestamp
+            );
+        emit Swapped(msg.sender, token, amountIn, fee);
         locked = false;
     }
 
@@ -174,15 +210,82 @@ contract TripwireGuard {
         return venues.length;
     }
 
+    /// @notice Address a CREATE from `deployer` at `nonce` lands on (RLP of [deployer, nonce]).
+    function createAddress(address deployer, uint256 nonce) public pure returns (address) {
+        bytes memory rlp;
+        if (nonce == 0) rlp = abi.encodePacked(bytes2(0xd694), deployer, bytes1(0x80));
+        else if (nonce < 0x80) rlp = abi.encodePacked(bytes2(0xd694), deployer, uint8(nonce));
+        else if (nonce < 0x100) rlp = abi.encodePacked(bytes2(0xd794), deployer, bytes1(0x81), uint8(nonce));
+        else if (nonce < 0x10000) rlp = abi.encodePacked(bytes2(0xd894), deployer, bytes1(0x82), uint16(nonce));
+        else if (nonce < 0x1000000) rlp = abi.encodePacked(bytes2(0xd994), deployer, bytes1(0x83), uint24(nonce));
+        else rlp = abi.encodePacked(bytes2(0xda94), deployer, bytes1(0x84), uint32(nonce));
+        return address(uint160(uint256(keccak256(rlp))));
+    }
+
+    function _check(address token, address creator) private returns (Report memory r) {
+        (r.staticBits, r.codeSize) = fx.staticFeatures(token);
+        (r.owner, r.creator) = (fx.tokenOwner(token), creator);
+        (r.noPool, r.router, r.trade) = _simulate(token);
+
+        uint256 c1 = _eval(c1Id, _c1Inputs(r), 44);
+        uint256 c2 = _eval(detectorId, (uint256(r.staticBits) & 0x3ffff) | ((c1 & 7) << 18), 21);
+        (r.modelRisky, r.modelScam) = (c2 & 1 == 1, c2 & 2 == 2);
+        r.deployerMarked = _marked(r.owner) || _marked(r.creator);
+
+        uint256 c4in = _bit(r.modelRisky, 0) | _bit(r.modelScam, 1) | _bit(r.deployerMarked, 2) | _bit(r.noPool, 3)
+            | _bit(r.trade.bought, 4) | _bit(r.trade.sold, 5) | (((c1 >> 4) & 1) << 6) // buyTax>=15%
+            | (((c1 >> 5) & 1) << 7) // buyTax>=50%
+            | (((c1 >> 7) & 1) << 8) // sellTax>=15%
+            | (((c1 >> 8) & 1) << 9); // sellTax>=50%
+        uint256 v = _eval(c4Id, c4in, 10);
+        (r.risky, r.scam) = (v & 1 == 1, v & 2 == 2);
+        emit Decision(token, detectorId, r.staticBits, r.codeSize, c1, r.risky, r.scam);
+    }
+
+    function _mark(address deployer) private {
+        if (deployer == address(0) || _marked(deployer)) return;
+        (bytes memory next,) = cpu.step(c3Id, deployerState[deployer], hex"01");
+        deployerState[deployer] = next;
+    }
+
     function _marked(address deployer) private view returns (bool) {
+        if (deployer == address(0)) return false;
         (, bytes memory out) = cpu.step(c3Id, deployerState[deployer], hex"00");
         return out.length > 0 && uint8(out[0]) & 1 == 1;
     }
 
+    /// @dev Public TapeSend message (TAP-10 v2): "TS" 0x02 0x00 then a JSON body. A failing hub
+    ///      never blocks a flag.
+    function _alert(address token, Report memory r) private {
+        if (alertInbox == bytes32(0)) return;
+        address who = r.creator != address(0) ? r.creator : r.owner;
+        bytes memory payload = abi.encodePacked(
+            hex"54530200",
+            '{"v":1,"kind":"message","subject":"Tripwire: scam token ',
+            _hex(token),
+            '","body":"Token ',
+            _hex(token),
+            " was flagged as a scam on X Layer by the Tripwire chipset.\\nDeployer: ",
+            _hex(who),
+            "\\nBuy ok: ",
+            r.trade.bought ? "yes" : "no",
+            ", sell ok: ",
+            r.trade.sold ? "yes" : "no",
+            "\\nModel says scam: ",
+            r.modelScam ? "yes" : "no",
+            ", deployer already marked: ",
+            r.deployerMarked ? "yes" : "no",
+            '"}'
+        );
+        try hub.send(address(cpu), c4Id, alertInbox, bytes32(uint256(uint160(token))), payload) returns (uint256 i) {
+            emit Alerted(token, i);
+        } catch {
+            emit AlertFailed(token);
+        }
+    }
+
     /// @dev First v2 pair with the base token, else the deepest common v3 fee tier.
-    function _simulate(
-        address token
-    ) private returns (bool noPool, address router, TradeSim.Result memory t) {
+    function _simulate(address token) private returns (bool noPool, address router, TradeSim.Result memory t) {
         for (uint256 i; i < venues.length; i++) {
             address pair = IV2Factory(venues[i].factory).getPair(token, base);
             if (pair != address(0) && IERC20(token).balanceOf(pair) > 0) {
@@ -193,8 +296,9 @@ contract TripwireGuard {
         uint24[3] memory fees = [uint24(3000), 10000, 500];
         for (uint256 i; i < 3; i++) {
             address pool = IV3Factory(v3Factory).getPool(token, base, fees[i]);
-            if (pool != address(0) && IV3Pool(pool).liquidity() > 0)
+            if (pool != address(0) && IV3Pool(pool).liquidity() > 0) {
                 return (false, address(0), sim.simulate(pool, base, simAmount));
+            }
         }
         noPool = true;
     }
@@ -219,5 +323,20 @@ contract TripwireGuard {
 
     function _bit(bool v, uint256 i) private pure returns (uint256) {
         return v ? 1 << i : 0;
+    }
+
+    function _hex(address a) private pure returns (string memory) {
+        bytes memory s = new bytes(42);
+        (s[0], s[1]) = ("0", "x");
+        for (uint256 i; i < 20; i++) {
+            uint8 b = uint8(uint160(a) >> (8 * (19 - i)));
+            s[2 + 2 * i] = bytes("0123456789abcdef")[b >> 4];
+            s[3 + 2 * i] = bytes("0123456789abcdef")[b & 15];
+        }
+        return string(s);
+    }
+
+    function onERC721Received(address, address, uint256, bytes calldata) external pure returns (bytes4) {
+        return this.onERC721Received.selector;
     }
 }

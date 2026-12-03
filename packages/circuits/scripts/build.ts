@@ -31,3 +31,13 @@ for (const [name, nl] of Object.entries(circuits)) {
 }
 writeFileSync(`${dir}/manifest.json`, JSON.stringify(manifest, null, 2) + "\n");
 console.log(manifest);
+
+// Public test set for ModelMarket: the Gate 2 test split, packed as inputs | risky<<21 | scam<<22.
+const vectors: { x: number[]; risky: number; scam: number; split: string }[] = JSON.parse(
+  readFileSync(`${root}ml/data/vectors.json`, "utf8"),
+);
+const samples = vectors
+  .filter((v) => v.split === "test")
+  .map((v) => v.x.reduce((a, b, i) => a + b * 2 ** i, 0) + v.risky * 2 ** 21 + v.scam * 2 ** 22);
+writeFileSync(`${dir}/samples.json`, JSON.stringify({ samples }) + "\n");
+console.log(`samples: ${samples.length}`);

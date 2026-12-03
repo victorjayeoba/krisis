@@ -10,16 +10,9 @@ interface IV2Factory {
 }
 
 interface IV2RouterLiq {
-    function addLiquidity(
-        address,
-        address,
-        uint256,
-        uint256,
-        uint256,
-        uint256,
-        address,
-        uint256
-    ) external returns (uint256, uint256, uint256);
+    function addLiquidity(address, address, uint256, uint256, uint256, uint256, address, uint256)
+        external
+        returns (uint256, uint256, uint256);
 }
 
 contract TradeSimV2ForkTest is Test {
@@ -43,16 +36,7 @@ contract TradeSimV2ForkTest is Test {
         deal(WOKB, address(this), 1 ether);
         tok.approve(POTATO_ROUTER, type(uint256).max);
         IERC20Approve(WOKB).approve(POTATO_ROUTER, type(uint256).max);
-        IV2RouterLiq(POTATO_ROUTER).addLiquidity(
-            t,
-            WOKB,
-            1e21,
-            1 ether,
-            0,
-            0,
-            address(this),
-            block.timestamp
-        );
+        IV2RouterLiq(POTATO_ROUTER).addLiquidity(t, WOKB, 1e21, 1 ether, 0, 0, address(this), block.timestamp);
     }
 
     function test_realPairSellsClean() public {
@@ -64,23 +48,13 @@ contract TradeSimV2ForkTest is Test {
     }
 
     function test_honeypotCannotSell() public {
-        TradeSim.Result memory r = sim.simulateV2(
-            POTATO_ROUTER,
-            WOKB,
-            launch(true, 0),
-            0.001 ether
-        );
+        TradeSim.Result memory r = sim.simulateV2(POTATO_ROUTER, WOKB, launch(true, 0), 0.001 ether);
         assertTrue(r.bought);
         assertFalse(r.sold);
     }
 
     function test_sellTaxIsMeasured() public {
-        TradeSim.Result memory r = sim.simulateV2(
-            POTATO_ROUTER,
-            WOKB,
-            launch(false, 3000),
-            0.001 ether
-        );
+        TradeSim.Result memory r = sim.simulateV2(POTATO_ROUTER, WOKB, launch(false, 3000), 0.001 ether);
         assertTrue(r.bought);
         assertTrue(r.sold);
         assertApproxEqAbs(r.sellTaxBps, 3000, 60);

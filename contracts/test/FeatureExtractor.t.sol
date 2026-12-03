@@ -11,9 +11,11 @@ contract ScamLike {
 
     function mint(address, uint256) external {}
     function setBots(address[] calldata) external {}
+
     function setSellFee(uint256 f) external {
         sellFee = f;
     }
+
     function transfer(address, uint256) external view returns (bool) {
         return tx.origin == owner;
     }
@@ -54,7 +56,7 @@ contract FeatureExtractorTest is Test {
     }
 
     function test_renouncedOwnerIsNotLive() public {
-        (uint32 bits, ) = fx.staticFeatures(address(new Renounced()));
+        (uint32 bits,) = fx.staticFeatures(address(new Renounced()));
         assertTrue(has(bits, FeatureBits.RENOUNCE));
         assertTrue(has(bits, FeatureBits.OWNER));
         assertFalse(has(bits, FeatureBits.OWNER_LIVE));

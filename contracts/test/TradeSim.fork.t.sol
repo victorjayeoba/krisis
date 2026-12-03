@@ -26,11 +26,7 @@ contract TradeSimForkTest is Test {
         assertTrue(r.sold);
         assertEq(r.buyTaxBps, 0);
         assertEq(r.sellTaxBps, 0);
-        assertEq(
-            IERC20(WOKB).balanceOf(address(sim)),
-            wokbBefore,
-            "simulation must not move funds"
-        );
+        assertEq(IERC20(WOKB).balanceOf(address(sim)), wokbBefore, "simulation must not move funds");
     }
 
     function test_runCannotBeCalledFromOutside() public {

@@ -22,6 +22,10 @@ contract TrapToken {
         pair = p;
     }
 
+    function renounce() external {
+        owner = address(0);
+    }
+
     function approve(address s, uint256 a) external returns (bool) {
         allowance[msg.sender][s] = a;
         return true;
