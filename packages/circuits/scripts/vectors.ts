@@ -2,7 +2,7 @@
 // Split is a stable hash of the token address: 80% train, 20% test.
 import { readFileSync, writeFileSync } from "node:fs";
 import { keccak256 } from "viem";
-import { detectorInputs } from "@tripwire/sdk/src/layout.ts";
+import { detectorInputs } from "@krisis/sdk/src/layout.ts";
 
 const root = new URL("../../../", import.meta.url).pathname;
 const rows: {

@@ -1,4 +1,4 @@
-// Builds the four Tripwire circuits and writes contracts/circuits/<name>.hex + manifest.json
+// Builds the four Krisis circuits and writes contracts/circuits/<name>.hex + manifest.json
 // for the Foundry deploy script and tests.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { compile, type Bnn } from "bnn2tape/src/bnn.ts";

@@ -1,5 +1,5 @@
 import { Builder } from "bnn2tape/src/builder.ts";
-import { BUCKETS, RAW_WIDTH, type Raw } from "@tripwire/sdk/src/layout.ts";
+import { BUCKETS, RAW_WIDTH, type Raw } from "@krisis/sdk/src/layout.ts";
 
 // C1 Feature Encoder: raw values (LSB-first, widths from RAW_WIDTH, in that key order) -> bucket bits.
 export const RAW_KEYS = Object.keys(RAW_WIDTH) as (keyof Raw)[];

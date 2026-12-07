@@ -1,4 +1,4 @@
-# Tripwire: an AI scam-token detector that lives on a chip
+# Krisis: an AI scam-token detector that lives on a chip
 
 Hackathon: X Layer TapeOut Accelerate (OKX Build X series)
 Deadline: **Dec 7, 2026, 23:59 UTC** (00:59 Dec 8, Lagos). The page calls it provisional.
@@ -12,7 +12,7 @@ Name is a placeholder.
 
 Scam tokens (honeypots you can buy but never sell, hidden mints, blacklists, 99% sell taxes) drain users on every EVM chain. Today's warnings come from private APIs: closed models, changeable at will, and you just trust them.
 
-**Tripwire is a small AI model compiled into NAND gates and taped out as a TapeOut circuit on X Layer.** Its inputs are read from the token itself, onchain. Any wallet, DEX or launchpad calls it and gets `safe / risky / scam` back, decided by a public model nobody can quietly change. No oracle, no API, no trust.
+**Krisis is a small AI model compiled into NAND gates and taped out as a TapeOut circuit on X Layer.** Its inputs are read from the token itself, onchain. Any wallet, DEX or launchpad calls it and gets `safe / risky / scam` back, decided by a public model nobody can quietly change. No oracle, no API, no trust.
 
 One line for the video: **"A neural network on a chip, guarding every swap."**
 
@@ -24,7 +24,7 @@ One line for the video: **"A neural network on a chip, guarding every swap."**
 | Crypto inheritance | Common hackathon idea. |
 | LateGate flight-delay cover | ~6.5/10. Trusted relayer breaks the pitch, payout rule is one Solidity `if`, weak proven demand (AXA's Fizzy shut down). |
 
-Tripwire fixes all three: inputs are already onchain, the circuit **is** the product, and token-risk checks are something wallets already ship (OKX Wallet shows risk warnings today).
+Krisis fixes all three: inputs are already onchain, the circuit **is** the product, and token-risk checks are something wallets already ship (OKX Wallet shows risk warnings today).
 
 Taken by other entries, so we avoid: escrow (Sotechy, TapeEscrow, tapemkt), AI-agent wallets (Fusebox), compliance (certified-by-circuit, Cada Caso), games and art (CIRCUITBOSS, RuleChip, Ọnà), staking (OpenGate), circuit optimizer (Forgeout).
 
@@ -44,7 +44,7 @@ Honest ceiling is ~8.5 to 9/10. This is what each criterion needs to get there.
 
 Rule: use every major TapeOut piece for a real reason, and give something back that grows the ecosystem. The judges score "potential to expand TapeOut into new use cases" directly.
 
-| # | TapeOut piece | How Tripwire uses it | Why it counts |
+| # | TapeOut piece | How Krisis uses it | Why it counts |
 |---|---|---|---|
 | 1 | **Circuits** | A 4-circuit chipset (below), not one circuit. | More of the logic lives on TapeOut, less in Solidity. |
 | 2 | **`eval` + `step`** | `eval` for encoder, detector and verdict. `step` with a LATCH for the deployer mark. | Uses both modes. The memory does real work: scammers redeploy. |
@@ -53,7 +53,7 @@ Rule: use every major TapeOut piece for a real reason, and give something back t
 | 5 | **TapeSend** | Every scam flag is posted to an onchain alert inbox that wallets and bots subscribe to. | A live scam feed, a real use. |
 | 6 | **Verifiability** | Every decision re-runs in the browser through the processor's own `eval` / `step`. | Proves the chip decided, not us. |
 | 7 | **Give-back: `bnn2tape`** | Open-source npm CLI: turn any small binary neural network into a TAP-02 netlist, verify it against the processor, ready to tape out. | **The 10/10 move.** Opens verifiable onchain AI to every TapeOut builder. |
-| 8 | **Own processor** (only if simple) | A "Tripwire security processor" other security circuits mint on, earning mint revenue. | Uses TapeOut's top layer. Drop if the docs make it hard. |
+| 8 | **Own processor** (only if simple) | A "Krisis security processor" other security circuits mint on, earning mint revenue. | Uses TapeOut's top layer. Drop if the docs make it hard. |
 
 Build 1 to 7. Number 7 matters most. Number 8 only if Gate 1 says it is simple. If any piece turns out impossible, drop it and say so in the README; the score lands around 9.
 
@@ -70,7 +70,7 @@ Build 1 to 7. Number 7 matters most. Number 8 only if Gate 1 says it is simple. 
 
 ```mermaid
 flowchart LR
-    U[Wallet / DEX / user] -->|check token| G[TripwireGuard.sol]
+    U[Wallet / DEX / user] -->|check token| G[KrisisGuard.sol]
     G -->|read code + simulate trade| F[FeatureExtractor.sol]
     F -->|raw values| G
     G -->|eval| C1[C1 Encoder]
@@ -129,7 +129,7 @@ Shortcut: dynamic features need the token to have a pool on an X Layer DEX. Toke
 ### 5.5 Contracts (Foundry)
 
 - `FeatureExtractor.sol`: bytecode scan + trade simulation → raw values and bits.
-- `TripwireGuard.sol`:
+- `KrisisGuard.sol`:
   - `check(token) → (verdict, reasons)`: anyone, view-style.
   - `safeSwap(...)`: wraps an X Layer DEX router, reverts if the circuit says scam.
   - Calls C1, C2, C4 with `eval` and C3 with `step` (only when a token is flagged, to set the deployer mark).

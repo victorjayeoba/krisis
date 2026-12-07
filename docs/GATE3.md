@@ -11,7 +11,7 @@ Verdict: passed on a local X Layer fork. The full deploy runs, and the deployed 
 | C3 deployer mark (sticky latch) | TapeOut circuit, run with `step` | 1 in, 1 out, 5 NAND + 1 LATCH |
 | C4 verdict (model + trade rules) | TapeOut circuit | 10 in, 2 out, 40 NAND |
 | FeatureExtractor, TradeSim | Solidity, gathers facts only | |
-| TripwireGuard | Solidity: `check`, `flag`, `safeSwap`, `setDetector` | |
+| KrisisGuard | Solidity: `check`, `flag`, `safeSwap`, `setDetector` | |
 
 Solidity never decides. Every verdict bit comes out of a circuit on the OrderGuard processor.
 
@@ -35,7 +35,7 @@ One `check` costs about 9.1M gas (about 0.0002 OKB at 0.02 gwei). Reading a verd
 `contracts/script/Deploy.s.sol` ran on an anvil fork of X Layer from an empty address:
 
 - Minted 1,609 NAND + 1 LATCH, taped out C1 to C4 (got ids 31 to 34 on that fork).
-- Deployed TradeSim, FeatureExtractor, TripwireGuard. Funded TradeSim with 0.002 WOKB.
+- Deployed TradeSim, FeatureExtractor, KrisisGuard. Funded TradeSim with 0.002 WOKB.
 - Total spent: **0.1696 OKB** (0.1675 circuits, 0.002 float, 0.0001 gas).
 - Calling the deployed guard on USDT0 returned clean, Potato router.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { beat } from "bnn2tape/src/tap02.ts";
-import { buckets } from "@tripwire/sdk/src/layout.ts";
+import { buckets } from "@krisis/sdk/src/layout.ts";
 import { buildC1, c1Inputs } from "../src/c1.ts";
 
 describe("C1 encoder", () => {

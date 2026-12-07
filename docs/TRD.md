@@ -1,4 +1,4 @@
-# Tripwire: Technical Requirements Document
+# Krisis: Technical Requirements Document
 
 Companion to `docs/PLAN.md` (the what and why). This file is the how: stack, architecture, interfaces, requirements and rules.
 Values marked **TBD (Gate 1)** must be confirmed from TapeOut docs, the Telegram, or a fork test. Never guess them in code.
@@ -48,7 +48,7 @@ Environments:
 xlayer-tapeout/
   docs/                 PLAN.md, TRD.md, BUSINESS.md, CIRCUITS.md
   contracts/            Foundry project
-    src/                FeatureExtractor.sol, TripwireGuard.sol, ModelMarket.sol
+    src/                FeatureExtractor.sol, KrisisGuard.sol, ModelMarket.sol
     test/               unit + fork tests
     script/             Deploy.s.sol, Mint.s.sol
   packages/
@@ -72,7 +72,7 @@ flowchart TB
       B -->|TAP-02 netlist| V[bnn2tape verify: local + fork processor]
     end
     subgraph X Layer
-      G[TripwireGuard] --> F[FeatureExtractor]
+      G[KrisisGuard] --> F[FeatureExtractor]
       G --> P[TapeOut processor: C1 C2 C3 C4]
       G --> M[ModelMarket]
       G --> S[TapeSend inbox]
@@ -117,7 +117,7 @@ Shortcut: forking other chains needs their archive RPCs. Free public RPCs may ra
 
 The exact **bit layout** lives in `packages/sdk/src/layout.ts` and is generated into a Solidity library so both sides use the same positions.
 
-### 6.3 `TripwireGuard.sol`
+### 6.3 `KrisisGuard.sol`
 
 | Function | Who | Does |
 |---|---|---|

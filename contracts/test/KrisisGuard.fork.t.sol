@@ -5,7 +5,7 @@ import {Test, Vm} from "forge-std/Test.sol";
 import {Circuits, IProcessor, ITransistors} from "../script/Circuits.sol";
 import {FeatureExtractor} from "../src/FeatureExtractor.sol";
 import {TradeSim, IERC20} from "../src/TradeSim.sol";
-import {TripwireGuard, ITapeoutProcessor, ITapeSend, IContainerOpener} from "../src/TripwireGuard.sol";
+import {KrisisGuard, ITapeoutProcessor, ITapeSend, IContainerOpener} from "../src/KrisisGuard.sol";
 import {ModelMarket} from "../src/ModelMarket.sol";
 import {TrapToken} from "./TrapToken.sol";
 
@@ -29,7 +29,7 @@ interface IERC721Min {
 
 /// End to end on an X Layer fork: our own processor from the official factory, real circuits,
 /// real DEX pools, the live TapeSend hub and container opener.
-contract TripwireGuardForkTest is Test, Circuits {
+contract KrisisGuardForkTest is Test, Circuits {
     address constant WOKB = 0xe538905cf8410324e03A5A23C1c177a474D59b2b;
     address constant USDT0 = 0x779Ded0c9e1022225f8E0630b35a9b54bE713736;
     address constant POTATO_FACTORY = 0x630DB8E822805c82Ca40a54daE02dd5aC31f7fcF;
@@ -43,7 +43,7 @@ contract TripwireGuardForkTest is Test, Circuits {
 
     address cpu;
     uint256[4] ids;
-    TripwireGuard guard;
+    KrisisGuard guard;
     ModelMarket market;
     address scammer = makeAddr("scammer");
     address user = makeAddr("user");
@@ -61,17 +61,17 @@ contract TripwireGuardForkTest is Test, Circuits {
         vm.createSelectFork("xlayer");
         vm.deal(address(this), 10 ether);
         deal(BEM, address(this), 1e8);
-        cpu = createProcessor("Tripwire", "TRIP", "Scam-token detector chipset", 100_000);
+        cpu = createProcessor("Krisis", "KRIS", "Scam-token detector chipset", 100_000);
         uint256 bal = address(this).balance;
         ids = tapeoutAll(cpu);
         emit log_named_decimal_uint("own-processor tape-out cost (OKB)", bal - address(this).balance, 18);
 
         TradeSim sim = new TradeSim();
         deal(WOKB, address(sim), 0.01 ether);
-        TripwireGuard.Venue[] memory venues = new TripwireGuard.Venue[](2);
-        venues[0] = TripwireGuard.Venue(POTATO_FACTORY, POTATO_ROUTER);
-        venues[1] = TripwireGuard.Venue(UNIV2_FACTORY, UNIV2_ROUTER);
-        guard = new TripwireGuard(
+        KrisisGuard.Venue[] memory venues = new KrisisGuard.Venue[](2);
+        venues[0] = KrisisGuard.Venue(POTATO_FACTORY, POTATO_ROUTER);
+        venues[1] = KrisisGuard.Venue(UNIV2_FACTORY, UNIV2_ROUTER);
+        guard = new KrisisGuard(
             ITapeoutProcessor(cpu), new FeatureExtractor(), sim, WOKB, UNIV3_FACTORY, venues, ids, 0.001 ether
         );
         IERC721Min(cpu).transferFrom(address(this), address(guard), ids[3]);
@@ -97,7 +97,7 @@ contract TripwireGuardForkTest is Test, Circuits {
         vm.stopPrank();
     }
 
-    function show(string memory what, TripwireGuard.Report memory r) internal {
+    function show(string memory what, KrisisGuard.Report memory r) internal {
         emit log_string(what);
         emit log_named_uint("  model risky", r.modelRisky ? 1 : 0);
         emit log_named_uint("  model scam", r.modelScam ? 1 : 0);
@@ -110,7 +110,7 @@ contract TripwireGuardForkTest is Test, Circuits {
 
     function test_honeypotIsScam() public {
         uint256 g = gasleft();
-        TripwireGuard.Report memory r = guard.check(launch(scammer, true, 0));
+        KrisisGuard.Report memory r = guard.check(launch(scammer, true, 0));
         emit log_named_uint("check gas", g - gasleft());
         show("honeypot", r);
         assertTrue(r.trade.bought);
@@ -119,14 +119,14 @@ contract TripwireGuardForkTest is Test, Circuits {
     }
 
     function test_highSellTaxIsRisky() public {
-        TripwireGuard.Report memory r = guard.check(launch(scammer, false, 3000));
+        KrisisGuard.Report memory r = guard.check(launch(scammer, false, 3000));
         show("30% sell tax", r);
         assertTrue(r.trade.sold);
         assertTrue(r.risky);
     }
 
     function test_realTokenUSDT0() public {
-        TripwireGuard.Report memory r = guard.check(USDT0);
+        KrisisGuard.Report memory r = guard.check(USDT0);
         show("USDT0", r);
         assertFalse(r.noPool);
         assertTrue(r.trade.sold);
@@ -138,7 +138,7 @@ contract TripwireGuardForkTest is Test, Circuits {
         guard.flag(first, address(0), 0);
         assertTrue(guard.isMarked(scammer));
 
-        TripwireGuard.Report memory r = guard.check(launch(scammer, false, 0));
+        KrisisGuard.Report memory r = guard.check(launch(scammer, false, 0));
         show("scammer's second token", r);
         assertTrue(r.trade.sold);
         assertTrue(r.deployerMarked);
@@ -158,14 +158,14 @@ contract TripwireGuardForkTest is Test, Circuits {
         vm.prank(scammer);
         TrapToken(second).renounce();
         assertFalse(guard.check(second).deployerMarked, "owner() alone can't see it");
-        TripwireGuard.Report memory r = guard.checkWithCreator(second, scammer, n2);
+        KrisisGuard.Report memory r = guard.checkWithCreator(second, scammer, n2);
         show("renounced second token, proven creator", r);
         assertTrue(r.scam);
     }
 
     function test_wrongCreatorProofReverts() public {
         address t = launch(scammer, true, 0);
-        vm.expectRevert(abi.encodeWithSelector(TripwireGuard.NotCreator.selector, t, user));
+        vm.expectRevert(abi.encodeWithSelector(KrisisGuard.NotCreator.selector, t, user));
         guard.checkWithCreator(t, user, 0);
     }
 
@@ -187,7 +187,7 @@ contract TripwireGuardForkTest is Test, Circuits {
     }
 
     function test_flagRefusesNonScam() public {
-        vm.expectRevert(abi.encodeWithSelector(TripwireGuard.NotScam.selector, USDT0));
+        vm.expectRevert(abi.encodeWithSelector(KrisisGuard.NotScam.selector, USDT0));
         guard.flag(USDT0, address(0), 0);
     }
 
@@ -196,7 +196,7 @@ contract TripwireGuardForkTest is Test, Circuits {
         deal(WOKB, user, 0.01 ether);
         vm.startPrank(user);
         IERC20(WOKB).approve(address(guard), 0.01 ether);
-        vm.expectRevert(abi.encodeWithSelector(TripwireGuard.Blocked.selector, hp));
+        vm.expectRevert(abi.encodeWithSelector(KrisisGuard.Blocked.selector, hp));
         guard.safeSwap(hp, 0.01 ether, 0);
         vm.stopPrank();
     }
@@ -216,9 +216,9 @@ contract TripwireGuardForkTest is Test, Circuits {
     }
 
     function test_onlyMarketSetsDetector() public {
-        vm.expectRevert(TripwireGuard.NotMarket.selector);
+        vm.expectRevert(KrisisGuard.NotMarket.selector);
         guard.setDetector(1, user);
-        vm.expectRevert(TripwireGuard.MarketSet.selector);
+        vm.expectRevert(KrisisGuard.MarketSet.selector);
         guard.setMarket(user);
     }
 

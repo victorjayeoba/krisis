@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.28;
 
-import {TripwireGuard, ITapeoutProcessor} from "./TripwireGuard.sol";
+import {KrisisGuard, ITapeoutProcessor} from "./KrisisGuard.sol";
 
 /// @title ModelMarket
-/// @notice Anyone can replace Tripwire's detector with a better circuit. A candidate is scored
+/// @notice Anyone can replace the Krisis detector with a better circuit. A candidate is scored
 ///         onchain against a public labelled test set by running it on the processor; if it beats
 ///         the champion it goes live in the guard, and its author earns half of every SafeSwap fee.
 /// @dev shortcut: the test set is public and fixed, so a candidate can overfit it. Upgrade to
@@ -27,7 +27,7 @@ contract ModelMarket {
 
     uint256 public constant IN_BITS = 21;
 
-    TripwireGuard public immutable guard;
+    KrisisGuard public immutable guard;
     ITapeoutProcessor public immutable cpu;
     /// @dev bits 0..20 detector inputs, bit 21 risky label, bit 22 scam label
     uint32[] public samples;
@@ -36,7 +36,7 @@ contract ModelMarket {
     mapping(uint256 => Entry) public entries;
     uint256[] public submitted;
 
-    constructor(TripwireGuard guard_, uint32[] memory samples_) {
+    constructor(KrisisGuard guard_, uint32[] memory samples_) {
         (guard, cpu, samples) = (guard_, guard_.cpu(), samples_);
     }
 

@@ -38,11 +38,11 @@ interface IV3Pool {
     function liquidity() external view returns (uint128);
 }
 
-/// @title TripwireGuard
+/// @title KrisisGuard
 /// @notice Decides whether a token is safe with four TapeOut circuits on X Layer:
 ///         C1 encodes raw numbers, C2 is the trained detector, C3 is the sticky deployer mark,
 ///         C4 combines them with hard trade rules. Solidity only gathers facts and acts on the answer.
-contract TripwireGuard {
+contract KrisisGuard {
     struct Venue {
         address factory;
         address router;
@@ -261,11 +261,11 @@ contract TripwireGuard {
         address who = r.creator != address(0) ? r.creator : r.owner;
         bytes memory payload = abi.encodePacked(
             hex"54530200",
-            '{"v":1,"kind":"message","subject":"Tripwire: scam token ',
+            '{"v":1,"kind":"message","subject":"Krisis: scam token ',
             _hex(token),
             '","body":"Token ',
             _hex(token),
-            " was flagged as a scam on X Layer by the Tripwire chipset.\\nDeployer: ",
+            " was flagged as a scam on X Layer by the Krisis chipset.\\nDeployer: ",
             _hex(who),
             "\\nBuy ok: ",
             r.trade.bought ? "yes" : "no",

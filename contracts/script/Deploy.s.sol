@@ -5,7 +5,7 @@ import {Script, console} from "forge-std/Script.sol";
 import {Circuits, IProcessor, ICpuFactory} from "./Circuits.sol";
 import {FeatureExtractor} from "../src/FeatureExtractor.sol";
 import {TradeSim} from "../src/TradeSim.sol";
-import {TripwireGuard, ITapeoutProcessor, ITapeSend, IContainerOpener} from "../src/TripwireGuard.sol";
+import {KrisisGuard, ITapeoutProcessor, ITapeSend, IContainerOpener} from "../src/KrisisGuard.sol";
 import {ModelMarket} from "../src/ModelMarket.sol";
 
 interface IWOKB {
@@ -21,7 +21,7 @@ interface IERC721Min {
     function transferFrom(address, address, uint256) external;
 }
 
-/// @notice Launches the Tripwire processor, tapes out C1..C4, deploys the guard and model market,
+/// @notice Launches the Krisis processor, tapes out C1..C4, deploys the guard and model market,
 ///         opens TapeSend alerts and crowns the seed detector.
 ///
 /// Dry run (default, spends nothing):
@@ -60,12 +60,12 @@ contract Deploy is Script, Circuits {
         require(IERC20Bal(bem).balanceOf(msg.sender) >= BEM_NEEDED, "BEM balance too low");
 
         vm.startBroadcast();
-        address cpu = createProcessor("Tripwire", "TRIP", "Scam-token detector chipset: model, latch, verdict", 100_000);
+        address cpu = createProcessor("Krisis", "KRIS", "Scam-token detector chipset: model, latch, verdict", 100_000);
         uint256[4] memory ids = tapeoutAll(cpu);
         TradeSim sim = new TradeSim();
         IWOKB(WOKB).deposit{value: SIM_FLOAT}();
         IWOKB(WOKB).transfer(address(sim), SIM_FLOAT);
-        TripwireGuard guard = _guard(cpu, sim, ids);
+        KrisisGuard guard = _guard(cpu, sim, ids);
         IERC721Min(cpu).transferFrom(msg.sender, address(guard), ids[3]);
         guard.openAlerts{value: openFee}(IContainerOpener(OPENER), ITapeSend(HUB));
         ModelMarket market = new ModelMarket(guard, _samples());
@@ -96,11 +96,11 @@ contract Deploy is Script, Circuits {
         for (uint256 i; i < t.length; i++) t[i] = d[i + 4];
     }
 
-    function _guard(address cpu, TradeSim sim, uint256[4] memory ids) private returns (TripwireGuard) {
-        TripwireGuard.Venue[] memory venues = new TripwireGuard.Venue[](2);
-        venues[0] = TripwireGuard.Venue(POTATO_FACTORY, POTATO_ROUTER);
-        venues[1] = TripwireGuard.Venue(UNIV2_FACTORY, UNIV2_ROUTER);
-        return new TripwireGuard(
+    function _guard(address cpu, TradeSim sim, uint256[4] memory ids) private returns (KrisisGuard) {
+        KrisisGuard.Venue[] memory venues = new KrisisGuard.Venue[](2);
+        venues[0] = KrisisGuard.Venue(POTATO_FACTORY, POTATO_ROUTER);
+        venues[1] = KrisisGuard.Venue(UNIV2_FACTORY, UNIV2_ROUTER);
+        return new KrisisGuard(
             ITapeoutProcessor(cpu), new FeatureExtractor(), sim, WOKB, UNIV3_FACTORY, venues, ids, SIM_AMOUNT
         );
     }
@@ -111,7 +111,7 @@ contract Deploy is Script, Circuits {
         for (uint256 i; i < raw.length; i++) s[i] = uint32(raw[i]);
     }
 
-    function _write(address cpu, uint256[4] memory ids, TripwireGuard guard, ModelMarket market, TradeSim sim) private {
+    function _write(address cpu, uint256[4] memory ids, KrisisGuard guard, ModelMarket market, TradeSim sim) private {
         string memory j = "deploy";
         vm.serializeAddress(j, "processor", cpu);
         vm.serializeUint(j, "c1", ids[0]);
