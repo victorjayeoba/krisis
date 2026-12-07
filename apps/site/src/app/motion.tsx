@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { closing } from "../motion/closing";
 import { hero } from "../motion/hero";
 import { logos } from "../motion/logos";
-import { sections } from "../motion/rive";
+import { sections } from "../motion/sections";
 import { integrations, wheel } from "../motion/wheel";
 
 export function Motion({ root }: { root: HTMLElement | null }) {
