@@ -182,7 +182,39 @@ const link = (s) => {
 const dropBlog = (s) =>
   s.replace(/<section(?:(?!<section)[\s\S])*?Everything we learned building[\s\S]*?<\/section>/, "");
 
-const out = dropBlog(rebrand(lightHero(untag(keep(head) + "\n" + noScripts(body)))));
+const REPO = "https://github.com/victorjayeoba/tripwire";
+const FOOTER_COLUMNS = [
+  ["Product", [["Token Checker", "/check"], ["Verdict Feed", "/feed"], ["Scam Alerts", "/alerts"], ["Model Market", "/market"]]],
+  ["Under the hood", [["X Layer Backtest", `${REPO}/blob/main/docs/BACKTEST.md`], ["The Circuits", `${REPO}#how-it-works`], ["bnn2tape", `${REPO}/tree/main/packages/bnn2tape`]]],
+  ["Project", [["Source on GitHub", REPO], ["Business", `${REPO}#business`], ["TapeOut Accelerate", "https://web3.okx.com/xlayer/build-x-series"]]],
+];
+const GITHUB_ICON =
+  '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
+
+// The template's footer links to its own pages and social accounts; ours link to Krisis.
+const ownFooter = (s) => {
+  const ext = (href) => (href.startsWith("http") ? ' target="_blank" rel="noopener noreferrer"' : "");
+  const item = ([label, href]) =>
+    `<li class="relative group overflow-visible"><a href="${href}"${ext(href)}><span class="transition-[translate] inline-block translate-x-0 md:group-hover:translate-x-5 duration-1000 ease-spring-smooth">${label}</span></a></li>`;
+  const cols = FOOTER_COLUMNS.map(
+    ([title, links]) =>
+      `<div class="flex-auto"><p class="mb-4 md:mb-6 text-btn-16 text-[#8A8F8A]">${title}</p><ul class="space-y-3 text-btn-16">${links.map(item).join("")}</ul></div>`,
+  ).join("");
+  s = s.replace(
+    /(<div class="grid gap-8 grid-cols-2 sm:grid-cols-3 lg:flex  lg:gap-12">)[\s\S]*?(<\/div><\/div><div class="md:flex-none">)/,
+    `$1${cols}$2`,
+  );
+  s = s.replace(
+    /(<p class="mb-4 md:mb-6 text-btn-16 text-\[#8A8F8A\]">)Follow us on(<\/p><ul class="flex flex-wrap gap-3">)[\s\S]*?(<\/ul>)/,
+    `$1Source$2<li><a href="${REPO}" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="flex size-8 items-center justify-center bg-white/4 hover:bg-white/10 rounded-md text-white">${GITHUB_ICON}</a></li>$3`,
+  );
+  return s.replace(
+    /©\s*(?:<!-- -->)?2026(?:<!-- -->)?\s*(?:<!-- -->)?\s*(?:<!-- -->)?Krisis(?:<!-- -->)? All rights reserved\./,
+    "Every verdict judged by 1,609 NAND gates and one latch, on X Layer.",
+  );
+};
+
+const out = ownFooter(dropBlog(rebrand(lightHero(untag(keep(head) + "\n" + noScripts(body))))));
 writeFileSync(new URL("../public/ported.html", import.meta.url), out);
 // The new app pages reuse the real header, footer and styles around their own content.
 writeFileSync(
