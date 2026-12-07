@@ -17,7 +17,9 @@ const page = readdirSync(root).find((f) => f.endsWith(".html"));
 if (!page) throw new Error("No saved .html page in the repo root");
 const assets = page.replace(/\.html$/, "_files");
 if (!existsSync(root + assets)) throw new Error(`Missing asset folder: ${assets}`);
-cpSync(root + assets, new URL("../public/saved/", import.meta.url).pathname, { recursive: true });
+const saved = new URL("../public/saved/", import.meta.url).pathname;
+rmSync(saved, { recursive: true, force: true });
+cpSync(root + assets, saved, { recursive: true });
 
 let html = readFileSync(root + page, "utf8");
 for (const prefix of [
@@ -188,4 +190,9 @@ writeFileSync(
     sprite: out.match(/<svg style="display:none"[\s\S]*?<\/svg>/)?.[0] ?? "",
   }),
 );
+// Keep only assets the ported markup or its stylesheets point at. The rest (the original site's
+// scripts, trackers and unused media) never ships.
+const css = readdirSync(saved).filter((f) => f.endsWith(".css"));
+const used = out + css.map((f) => readFileSync(saved + f, "utf8")).join("");
+for (const f of readdirSync(saved)) if (!used.includes(f)) rmSync(saved + f, { recursive: true });
 console.log(`ported: ${(body.length / 1024).toFixed(0)} KB body, assets in public/saved/`);
