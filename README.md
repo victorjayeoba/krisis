@@ -72,8 +72,8 @@ Screenshots from the app running against an X Layer mainnet fork, with the contr
 | --- | --- | --- |
 | **User value and commercial potential** | 9 in 10 tokens launched against WOKB on PotatoSwap and UniV2 went bad. Krisis blocks them before the buy, free to read and paid to enforce. | [Backtest](docs/BACKTEST.md), [Business](#business) |
 | **Innovation** | A trained ML classifier running as TapeOut gates, plus an open market where a better model replaces it and its author gets paid. `bnn2tape` compiles any small ternary net to a TapeOut netlist. | [How it works](#how-it-works), `packages/bnn2tape` |
-| **Ecosystem integration** | Our own processor (`KRIS`), 4 circuits using both `eval` and `step`, TapeSend alerts for every flagged scam, ModelMarket scoring models onchain with `eval`, DeWEB edition. | [Built on TapeOut](#built-on-tapeout) |
-| **Product readiness and UX** | Paste a token, get Clear / Caution / Scam with plain reasons and every circuit's bits. Replay any verdict on the processor. 24 Foundry tests, 14 of them end to end on an X Layer fork. | [Run it](#run-it) |
+| **Ecosystem integration** | Our own processor (`KRIS`), 4 circuits using both `eval` and `step`, TapeSend alerts for every flagged scam, ModelMarket scoring models onchain with `eval`. | [Built on TapeOut](#built-on-tapeout) |
+| **Product readiness and UX** | Paste a token, get Clear / Caution / Scam with plain reasons and every circuit's bits. Replay any verdict on the processor. 25 Foundry tests, including end-to-end runs and the backtest on an X Layer fork. | [Run it](#run-it) |
 | **Demo video** | A real X Layer rug Krisis called at launch, the circuit deciding live, the model market. | _link pending_ |
 
 ### Submission facts
@@ -97,7 +97,7 @@ The warnings people rely on today come from servers: closed models whose answers
 
 - **The first trained ML model running as a TapeOut circuit**, as far as we know: a 21-input ternary neural network, 1,389 NAND gates, with 0 mismatches against the real TapeOut processor on 60 real token vectors.
 - **The first open market for detector circuits.** Anyone tapes out a better model. ModelMarket scores it onchain against a public labelled test set. If it wins, it becomes the guard's detector and its author earns half of all swap fees.
-- **The first app on X Layer to send TapeSend messages.** When we started, the TapeSend hub had never carried a message. Every Krisis scam flag posts a public alert to it.
+- **Among the first apps on X Layer to use TapeSend.** When we started building, the TapeSend hub on X Layer had never carried a message. Every Krisis scam flag posts a public alert to it.
 - **A model that sees the slow rug.** In the backtest, the model alone called 11 rugs before they happened, and 10 of them were still sellable at launch. A sell test passes those tokens. Krisis read their code.
 
 ## How it works
@@ -167,7 +167,7 @@ Method, limits and every token: [docs/BACKTEST.md](docs/BACKTEST.md). Reproducib
 | **Circuits with `step`** | C3 keeps one latch per deployer, a memory nobody can erase. |
 | **TapeSend** | The guard holds the C4 NFT and opens its container. Every scam flag posts a public TAP-10 message to the Krisis inbox. |
 | **ModelMarket** | Scores submitted detector circuits with `eval` over 457 public test samples onchain. The winner becomes the detector. |
-| **DeWEB** | The static checker published into the C4 circuit's container. |
+| **DeWEB** (next) | Publishing the static checker into the C4 circuit's container. Not live yet. |
 
 ## Business
 
@@ -225,6 +225,6 @@ Krisis 是一个运行在链上的诈骗代币检测器。我们用 2,490 个真
 
 - **X Layer 回测：** 我们按照代币上线 20 秒后的状态检查了 278 个真实 X Layer 代币。Krisis 拦截了 222 个，**这 222 个后来全部变成了貔貅盘或跑路盘；仍然存活的 26 个代币中，一个都没有被误拦。**
 - **模型本身提前识别了 11 个跑路盘**，其中 10 个在上线时仍然可以正常卖出，单纯的卖出测试无法发现它们。
-- **TapeOut 生态集成：** 自有处理器 `KRIS`，4 个电路（同时使用 `eval` 和 `step`），每次标记诈骗都会通过 TapeSend 发送公开警报，ModelMarket 让任何人提交更好的模型并分享手续费，DeWEB 链上版本。
+- **TapeOut 生态集成：** 自有处理器 `KRIS`，4 个电路（同时使用 `eval` 和 `step`），每次标记诈骗都会通过 TapeSend 发送公开警报，ModelMarket 让任何人提交更好的模型并分享手续费。
 - **商业模式：** 读取免费，执行收费。受保护的交易收取 0.1% 手续费，发射平台按次付费筛查，冠军模型作者获得一半手续费。
 - **判决：** 诈骗（拦截）、注意（只提醒，不拦截）、安全（放行）。
