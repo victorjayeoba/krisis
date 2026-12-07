@@ -15,3 +15,4 @@ contracts/deployments/fork.json
 *.tsbuildinfo
 Global Tax Compliance Software*
 apps/site/package-lock.json
+census/chunks/
