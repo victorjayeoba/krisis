@@ -85,7 +85,7 @@ export const text = [
     "Most scams hide in the sell path. Krisis buys and sells each token in a simulation, reads its buy and sell tax, and flags any token you could buy but never sell.",
   ],
   ["Start recovering", "See the sell test"],
-  ["Mandate-ready in every format, in every country", "One verdict: clear, risky or scam"],
+  ["Mandate-ready in every format, in every country", "One verdict: clear, caution or scam"],
   [
     "Issue compliant e-invoices in each country's required format and clear them through the right channel with real-time reporting where it's mandated. No per-country builds.",
     "Every check ends in two bits a contract can read. Wallets and DEXs can block a swap on the verdict without trusting a server.",

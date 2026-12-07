@@ -178,7 +178,11 @@ const link = (s) => {
   return s;
 };
 
-const out = rebrand(lightHero(untag(keep(head) + "\n" + noScripts(body))));
+// The blog carousel has no real posts behind it.
+const dropBlog = (s) =>
+  s.replace(/<section(?:(?!<section)[\s\S])*?Everything we learned building[\s\S]*?<\/section>/, "");
+
+const out = dropBlog(rebrand(lightHero(untag(keep(head) + "\n" + noScripts(body)))));
 writeFileSync(new URL("../public/ported.html", import.meta.url), out);
 // The new app pages reuse the real header, footer and styles around their own content.
 writeFileSync(

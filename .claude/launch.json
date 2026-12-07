@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "site", "runtimeExecutable": "pnpm", "runtimeArgs": ["--dir", "apps/site", "dev", "--port", "3100"], "port": 3100 }
+  ]
+}
