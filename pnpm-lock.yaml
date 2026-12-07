@@ -17,9 +17,6 @@ importers:
 
   apps/site:
     dependencies:
-      '@rive-app/webgl2':
-        specifier: ^2.39.2
-        version: 2.57.1
       '@krisis/sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -636,9 +633,6 @@ packages:
 
   '@nomicfoundation/slang@1.3.10':
     resolution: {integrity: sha512-yW7qD/A9OJ+lANGTs0WaKTe2gZW+ZAFAS0kmEPiUSfzqqvuHoqJdWp/8Laa2xgeTXxBytWxTC9ypPKoIBi168g==}
-
-  '@rive-app/webgl2@2.57.1':
-    resolution: {integrity: sha512-jwLx2aXsfaHJG3I6FEQ5dcllnrCe4fhkxc2Hc8bF2QbnY4TarOGCWYLF1mrydS2aPuExUc7DC3Ke7lO8UYGHrA==}
 
   '@rollup/rollup-android-arm-eabi@4.69.2':
     resolution: {integrity: sha512-4+JXsmNwJb6k+ZH8DbhAtOkDIMw4EF3ETid87fuJYHaWcDhJM3sivk6TdADS922fs1lZ8g6UAc52GWRJvmcJDA==}
@@ -1747,8 +1741,6 @@ snapshots:
   '@nomicfoundation/slang@1.3.10':
     dependencies:
       '@bytecodealliance/preview2-shim': 0.30.0
-
-  '@rive-app/webgl2@2.57.1': {}
 
   '@rollup/rollup-android-arm-eabi@4.69.2':
     optional: true

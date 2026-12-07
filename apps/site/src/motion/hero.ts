@@ -1,9 +1,9 @@
 import gsap from "gsap";
 import { reveal } from "./reveal";
-import { playRive } from "./rive";
+import { globe } from "./globe";
 
 // Hero intro: "the world" scans in on white, black bars wipe the masthead to night, the pin
-// field becomes a globe, then the word keeps cycling through countries.
+// globe grows in, then the word keeps cycling through countries.
 export function hero(root: HTMLElement) {
   const masthead = root.querySelector<HTMLElement>("[data-masthead]");
   const h1 = masthead?.querySelector("h1");
@@ -17,12 +17,7 @@ export function hero(root: HTMLElement) {
   const sizer = h1.querySelector<HTMLElement>(".invisible.grid");
   masthead.removeAttribute("data-dark");
   masthead.classList.remove("dark");
-  const small = window.matchMedia("(max-width: 639px)").matches;
-  const stopGlobe = playRive(
-    figure.querySelector("canvas")!,
-    small ? "b83481527732a861524af6e441274aaf08b726d0" : "fdf28b347b722bdc523b76df99ada48cd040bc01",
-    true,
-  );
+  const stopGlobe = globe(figure);
   let i = 0;
 
   const show = (n: number) => {
