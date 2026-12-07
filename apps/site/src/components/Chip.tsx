@@ -8,7 +8,7 @@ const BODY_W = 112;
 function pinColor(label: string, on: boolean) {
   if (!on) return "var(--color-sheet)";
   if (label === "scam") return "var(--color-scam)";
-  if (label === "risky") return "var(--color-risky)";
+  if (label === "caution") return "var(--color-risky)";
   return "var(--color-ink)";
 }
 

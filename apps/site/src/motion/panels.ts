@@ -99,7 +99,7 @@ const sellTest: Panel = (el) => {
 
 // 2. Verdict: C4's inputs fill in, then its two output bits switch on.
 const verdicts: Panel = (el) => {
-  const ins = ["model risky", "model scam", "deployer marked", "bought", "sold", "tax ≥ 50%"];
+  const ins = ["model caution", "model scam", "deployer marked", "bought", "sold", "tax ≥ 50%"];
   const on = [1, 0, 1, 1, 0, 0];
   const pin = (label: string, right = false) =>
     `<div class="flex items-center gap-[2cqw] ${right ? "" : "justify-end"}">${right ? "" : `<span class="text-white/55">${label}</span>`}<i data-pin class="block size-[2.6cqw] border border-white/40"></i>${right ? `<span>${label}</span>` : ""}</div>`;
@@ -108,7 +108,7 @@ const verdicts: Panel = (el) => {
     `<div class="absolute inset-0 flex items-center justify-center gap-[3cqw] text-[3.1cqw]">
       <div data-in class="space-y-[2.2cqw]">${ins.map((l) => pin(l)).join("")}</div>
       <div class="flex h-[52cqh] w-[22cqw] flex-col items-center justify-center rounded-[1cqw] border border-white/70"><span class="font-heading text-[9cqw] font-light leading-none">C4</span><span class="mt-[1.4cqw] text-white/50">${manifest.c4.nands} gates</span></div>
-      <div data-out class="space-y-[5cqw]">${pin("risky", true)}${pin("scam", true)}</div>
+      <div data-out class="space-y-[5cqw]">${pin("caution", true)}${pin("scam", true)}</div>
     </div>
     <p data-bits class="absolute inset-x-0 bottom-[7cqh] text-center text-[3cqw] text-white/50" style="opacity:0">Two bits any contract can read: <span style="color:${GREEN}">11</span></p>`,
   );

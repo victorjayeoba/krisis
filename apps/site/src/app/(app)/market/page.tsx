@@ -71,7 +71,7 @@ export default function MarketPage() {
           </h2>
           <ol className="mt-8 grid gap-4 md:grid-cols-4">
             {[
-              "Train a detector with 21 inputs and 2 outputs (risky, scam), and compile it to gates.",
+              "Train a detector with 21 inputs and 2 outputs (caution, scam), and compile it to gates.",
               "Tape it out on the Krisis processor so you own the circuit.",
               "Call submit(id) on the market contract.",
               "Call benchmark(id, 40) until every sample is scored. Anyone can push it along.",

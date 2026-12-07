@@ -197,6 +197,11 @@ function Result({ token, report: r }: { token: Address; report: Report }) {
           <p className="mt-5 text-lg">
             <TokenName address={token} />
           </p>
+          {v === "risky" && (
+            <p className="mt-3 text-[15px] text-white/60">
+              Caution is a warning, not a block. Only a scam verdict stops a swap.
+            </p>
+          )}
           <ul className="mt-8 space-y-3 text-[17px] leading-snug text-white/85">
             {why.map((w) => (
               <li key={w} className="border-l border-white/25 pl-4">

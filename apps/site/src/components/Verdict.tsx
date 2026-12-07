@@ -1,6 +1,6 @@
 import { verdictOf, type Report } from "@/lib/report";
 
-export const WORD = { scam: "Scam", risky: "Risky", clear: "Clear" } as const;
+export const WORD = { scam: "Scam", risky: "Caution", clear: "Clear" } as const;
 export const TONE = { scam: "#ff6b5e", risky: "#f2b84b", clear: "#99ff4b" } as const;
 
 /** A small verdict tag: coloured dot and word. */

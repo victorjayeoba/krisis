@@ -86,7 +86,7 @@ export function circuitPins(r: Report) {
     c2: {
       inputs: DETECTOR_INPUTS.map((l, i) => ({ label: l, on: bit(c2In[i]) })),
       outputs: [
-        { label: "risky", on: r.modelRisky },
+        { label: "caution", on: r.modelRisky },
         { label: "scam", on: r.modelScam },
       ],
       inputBits: c2In.reduce((a, b, i) => a + b * 2 ** i, 0),
@@ -98,7 +98,7 @@ export function circuitPins(r: Report) {
     c4: {
       inputs: C4_INPUTS.map((l, i) => ({ label: l, on: bit(c4In[i]) })),
       outputs: [
-        { label: "risky", on: r.risky },
+        { label: "caution", on: r.risky },
         { label: "scam", on: r.scam },
       ],
       inputBits: c4In.reduce((a: number, b, i) => a + (b ? 2 ** i : 0), 0),
