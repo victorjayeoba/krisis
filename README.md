@@ -47,7 +47,7 @@ Krisis is a scam-token detector that lives onchain. A neural network, trained on
 | | |
 | --- | --- |
 | **Check any token** (no wallet needed) | [usekrisis.vercel.app/check](https://usekrisis.vercel.app/check) |
-| **Watch the demo** (2:16) | _video link: pending_ |
+| **Watch the demo** (2:16) | [youtube.com/watch?v=mzTUu1iPx_0](https://www.youtube.com/watch?v=mzTUu1iPx_0) |
 | **See every verdict** (Feed) and **scam alerts** (TapeSend inbox) | [Feed](https://usekrisis.vercel.app/feed) · [Alerts](https://usekrisis.vercel.app/alerts) |
 | **The model market** | [Market](https://usekrisis.vercel.app/market) |
 
@@ -101,7 +101,7 @@ Screenshots from the app running against an X Layer mainnet fork, with the contr
 | **Innovation** | A trained ML classifier running as TapeOut gates, plus an open market where a better model replaces it and its author gets paid. `bnn2tape` compiles any small ternary net to a TapeOut netlist. | [How it works](#how-it-works), `packages/bnn2tape` |
 | **Ecosystem integration** | Our own processor (`KRIS`), 4 circuits using both `eval` and `step`, TapeSend alerts for every flagged scam, ModelMarket scoring models onchain with `eval`. | [Built on TapeOut](#built-on-tapeout) |
 | **Product readiness and UX** | Paste a token, get Clear / Caution / Scam with plain reasons and every circuit's bits. Replay any verdict on the processor. 25 Foundry tests, including end-to-end runs and the backtest on an X Layer fork. | [Run it](#run-it) |
-| **Demo video** | A real X Layer rug Krisis called at launch, the circuit deciding live, the model market. | _link pending_ |
+| **Demo video** | A real X Layer rug Krisis called at launch, the circuit deciding live, the model market. | [Watch (2:16)](https://www.youtube.com/watch?v=mzTUu1iPx_0) |
 
 ### Submission facts
 
