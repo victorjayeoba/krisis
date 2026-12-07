@@ -1,0 +1,185 @@
+# Krisis
+
+**A verdict on every X Layer token.**
+
+Krisis is a scam-token detector that lives onchain. A neural network, trained on 2,490 real tokens, is compiled into NAND gates and taped out as TapeOut circuits on X Layer. Any wallet, DEX, launchpad or AI agent can ask it "is this token a trap?" inside its own transaction, and nobody can quietly change the answer.
+
+**English** · [中文](#中文简介)
+
+> **Backtested on X Layer:** we checked 278 real tokens the way Krisis would have seen them 20 seconds after launch. Krisis blocked 222. **All 222 later became honeypots or rugs. It blocked none of the 26 that are still alive.** [Full backtest](docs/BACKTEST.md)
+
+## Try it in one minute
+
+| | |
+| --- | --- |
+| **Check any token** (no wallet needed) | _live link: pending mainnet deploy_ |
+| **Watch the demo** (2:30) | _video link: pending_ |
+| **See every verdict** (Feed) and **scam alerts** (TapeSend inbox) | _live link: pending mainnet deploy_ |
+| **The model market** | _live link: pending mainnet deploy_ |
+| **On-chain edition** (DeWEB) | _pending_ |
+
+Try these real X Layer tokens from the backtest:
+
+| Token | Krisis said at launch | What happened |
+| --- | --- | --- |
+| `0xbc0bf6bae45c4235ebc0e5725764790a1f271111` | **Scam** (the model, from code alone) | Rugged. It was still sellable at launch. |
+| `0x13e69129a41f59a17103aa29ce2fbce72ecd7999` | **Scam** (bought but couldn't sell) | Honeypot |
+| `0x5f1f052a6c1430280e403356a1621e99fdce7777` | **Clear** | Alive |
+| `0xe7c795ba9cb3babcb5b18018eebfcca3a9c1d426` | **Caution** (warns, doesn't block) | Alive |
+
+## For judges
+
+| Criterion | What we built | Proof |
+| --- | --- | --- |
+| **User value and commercial potential** | 9 in 10 tokens launched against WOKB on PotatoSwap and UniV2 went bad. Krisis blocks them before the buy, free to read and paid to enforce. | [Backtest](docs/BACKTEST.md), [Business](#business) |
+| **Innovation** | A trained ML classifier running as TapeOut gates, plus an open market where a better model replaces it and its author gets paid. `bnn2tape` compiles any small ternary net to a TapeOut netlist. | [How it works](#how-it-works), `packages/bnn2tape` |
+| **Ecosystem integration** | Our own processor (`KRIS`), 4 circuits using both `eval` and `step`, TapeSend alerts for every flagged scam, ModelMarket scoring models onchain with `eval`, DeWEB edition. | [Built on TapeOut](#built-on-tapeout) |
+| **Product readiness and UX** | Paste a token, get Clear / Caution / Scam with plain reasons and every circuit's bits. Replay any verdict on the processor. 24 Foundry tests, 14 of them end to end on an X Layer fork. | [Run it](#run-it) |
+| **Demo video** | A real X Layer rug Krisis called at launch, the circuit deciding live, the model market. | _link pending_ |
+
+### Submission facts
+
+| | |
+| --- | --- |
+| Chain | X Layer mainnet (196) |
+| Processor (`KRIS`) | _pending deploy_ |
+| Circuit IDs | C1 encoder, C2 detector, C3 deployer mark, C4 verdict: _pending deploy_ |
+| KrisisGuard | _pending deploy_ |
+| ModelMarket | _pending deploy_ |
+| Built | Everything in this repo was built during the event (first commit Dec 3, 2026) |
+
+## The problem
+
+Scam tokens drain buyers on every EVM chain: honeypots you can buy but never sell, hidden mints, blacklists, 99% sell taxes, and the slow rug that looks fine on day one.
+
+The warnings people rely on today come from servers: closed models whose answers can change without notice. A smart contract can't call them inside a transaction, so a router, launchpad or trading agent can't enforce them.
+
+## Our firsts
+
+- **The first trained ML model running as a TapeOut circuit**, as far as we know: a 21-input ternary neural network, 1,389 NAND gates, with 0 mismatches against the real TapeOut processor on 60 real token vectors.
+- **The first open market for detector circuits.** Anyone tapes out a better model. ModelMarket scores it onchain against a public labelled test set. If it wins, it becomes the guard's detector and its author earns half of all swap fees.
+- **The first app on X Layer to send TapeSend messages.** When we started, the TapeSend hub had never carried a message. Every Krisis scam flag posts a public alert to it.
+- **A model that sees the slow rug.** In the backtest, the model alone called 11 rugs before they happened, and 10 of them were still sellable at launch. A sell test passes those tokens. Krisis read their code.
+
+## How it works
+
+```mermaid
+flowchart LR
+  T[Token address] --> FX[FeatureExtractor<br/>reads the token's bytecode]
+  T --> SIM[TradeSim<br/>buys and sells inside a reverting call]
+  FX --> C1[C1 encoder<br/>175 NAND]
+  SIM --> C1
+  C1 --> C2[C2 detector<br/>trained net, 1,389 NAND]
+  C2 --> C4[C4 verdict<br/>40 NAND]
+  C3[C3 deployer mark<br/>LATCH, step] --> C4
+  SIM --> C4
+  C4 --> V{Clear / Caution / Scam}
+  V -->|scam| A[TapeSend alert + deployer marked]
+```
+
+1. **Features, all onchain, no oracle.** `FeatureExtractor` scans the token's bytecode for 18 capabilities: owner mint, blacklist, adjustable fee, pause trading, max-tx limits, fee exclusions, delegatecall, selfdestruct, `tx.origin` checks and more. `TradeSim` buys and sells a tiny amount inside a call that always reverts, so it measures taxes and sellability without moving funds.
+2. **C1** turns raw numbers (code size, buy tax, sell tax) into bucket bits.
+3. **C2**, the detector, is a ternary neural network (weights +1, 0, −1) compiled to NAND gates by `bnn2tape`. It answers "caution" and "scam" from the code alone.
+4. **C3** is a one-bit latch per deployer, run with `step`. Once a deployer ships a flagged token, their next token starts as a scam, even if they renounce ownership.
+5. **C4** combines the model with hard trade rules: a token you can buy but not sell, or a tax of 50% or more, is a scam whatever the model says.
+
+**Scam blocks. Caution only warns. Clear passes.** `safeSwap` reverts on scam, and any contract can do the same with one call.
+
+### Call it from your contract
+
+```solidity
+KrisisGuard.Report memory r = krisis.check(token);
+if (r.scam) revert("Krisis: scam token");
+```
+
+`check` is free to read with `eth_call`. Calling it inside a transaction costs only gas.
+
+## The model
+
+| Output | Precision | Recall | Meaning |
+| --- | --- | --- | --- |
+| Caution | 87% | **98%** | Catches 315 of 321 scams in the test set. Some safe tokens get a warning. |
+| Scam | **96%** | 89% | When it says scam, it's right 96% of the time. |
+
+Trained on 2,033 tokens and tested on 457 held-out tokens, labelled honeypots and safe tokens from Ethereum and BSC. Train and test scores are close, so the model isn't overfitting.
+
+## Backtest on X Layer
+
+| | Went bad (252) | Still alive (26) |
+| --- | --- | --- |
+| **Scam** (blocks) | **222** | **0** |
+| **Caution** (warns) | 11 | 11 |
+| **Clear** | 19 | 15 |
+
+Method, limits and every token: [docs/BACKTEST.md](docs/BACKTEST.md). Reproducible from `census/`.
+
+## Built on TapeOut
+
+| Piece | How Krisis uses it |
+| --- | --- |
+| **Own processor** | "Krisis" (`KRIS`), launched from the official processor factory. The chipset has its own fab line. |
+| **Circuits with `eval`** | C1, C2 and C4 decide every verdict. Any verdict can be replayed on the processor. |
+| **Circuits with `step`** | C3 keeps one latch per deployer, a memory nobody can erase. |
+| **TapeSend** | The guard holds the C4 NFT and opens its container. Every scam flag posts a public TAP-10 message to the Krisis inbox. |
+| **ModelMarket** | Scores submitted detector circuits with `eval` over 457 public test samples onchain. The winner becomes the detector. |
+| **DeWEB** | The static checker published into the C4 circuit's container. |
+
+## Business
+
+**Free to read, paid to enforce.** Anyone can read a verdict for free, and that's how Krisis spreads. We charge when Krisis stops a bad trade for someone.
+
+| Who pays | For what | Price |
+| --- | --- | --- |
+| Traders, through wallets and aggregators | `safeSwap`: a buy that reverts on a scam | 0.1% of the trade. Wallets that route through it get a revenue share. |
+| AI trading agents | A guarded buy inside the agent's own transaction, no API key | 0.1% per guarded trade |
+| Launchpads | Screening every launch, a "Krisis-checked" badge, a place in the feed | 1 to 5 USDT per launch |
+| Model authors (they earn) | A better detector | Half of all swap fees go to the champion's author |
+
+**Why not GoPlus or a wallet's built-in scan?** Those are servers. A contract can't call them inside a transaction, and their answers can change without notice. Krisis is a public rule anyone can verify and any contract can enforce.
+
+**Go to market:** X Layer DEXs and launchpads first, then wallets and AI trading agents, then other EVM chains with the same circuits.
+
+## Known limits
+
+- **Caution is noisy.** It warns on 47 of 136 safe test tokens, and on 11 of 26 live tokens in the X Layer backtest. That's why caution never blocks. Scam blocks 12 of 136 safe test tokens (9%), and none of the 26 live X Layer tokens.
+- **Trained off X Layer.** The training data is from Ethereum and BSC. The X Layer backtest is its first test here. The next model will be retrained on those labelled X Layer tokens and submitted through ModelMarket.
+- **Launch-time checks can't see later changes.** 5 tokens in the backtest became honeypots after launch. C3's deployer mark catches the same deployer's next token.
+- **Quiet rugs slip through.** 14 rugs in the backtest had ordinary code and passed the trade sim.
+- Only v2 pools against WOKB, plus v3 pools when no v2 pool exists. No launchpad bonding curves yet.
+- Not audited.
+
+## Run it
+
+```bash
+# contracts: unit tests and X Layer fork tests
+cd contracts && forge test
+
+# model: train and check the compiled netlist matches
+cd ml && uv run pytest -q && uv run python train.py 12
+
+# app
+cd apps/site && pnpm dev
+```
+
+## Repository
+
+| Path | What |
+| --- | --- |
+| `contracts/` | KrisisGuard, FeatureExtractor, TradeSim, ModelMarket, deploy script |
+| `packages/bnn2tape/` | Ternary neural net to TapeOut NAND netlist compiler |
+| `packages/circuits/` | C1, C3, C4 builders with software references, tested exhaustively |
+| `ml/` | Dataset, training, exported weights |
+| `census/` | The X Layer backtest |
+| `apps/site/` | The checker, feed, alerts and market |
+
+## 中文简介
+
+**Krisis：给 X Layer 上每个代币一个判决。**
+
+Krisis 是一个运行在链上的诈骗代币检测器。我们用 2,490 个真实代币训练了一个三值神经网络，把它编译成 NAND 门电路，并通过 TapeOut 流片部署在 X Layer 上。任何钱包、DEX、发射平台或 AI 交易代理都可以在自己的交易中调用它，判断"这个代币是不是陷阱"，而且没有人能悄悄修改答案。
+
+- **X Layer 回测：** 我们按照代币上线 20 秒后的状态检查了 278 个真实 X Layer 代币。Krisis 拦截了 222 个，**这 222 个后来全部变成了貔貅盘或跑路盘；仍然存活的 26 个代币中，一个都没有被误拦。**
+- **模型本身提前识别了 11 个跑路盘**，其中 10 个在上线时仍然可以正常卖出，单纯的卖出测试无法发现它们。
+- **TapeOut 生态集成：** 自有处理器 `KRIS`，4 个电路（同时使用 `eval` 和 `step`），每次标记诈骗都会通过 TapeSend 发送公开警报，ModelMarket 让任何人提交更好的模型并分享手续费，DeWEB 链上版本。
+- **商业模式：** 读取免费，执行收费。受保护的交易收取 0.1% 手续费，发射平台按次付费筛查，冠军模型作者获得一半手续费。
+- **判决：** 诈骗（拦截）、注意（只提醒，不拦截）、安全（放行）。
