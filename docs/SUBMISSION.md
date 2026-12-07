@@ -30,17 +30,23 @@ Fields in brackets get filled in after the deploy and the video.
 
 **Project name:** Krisis
 
+**Elevator pitch**
+Krisis is a scam firewall built from TapeOut circuits on X Layer. We trained a neural network to spot scam tokens, compiled it into 1,389 NAND gates, and taped it out on our own TapeOut processor with three more circuits: 4 circuits, 1,609 gates and 1 latch in all. Before anyone buys a token, Krisis reads its code, test trades it in a call that always reverts, and the circuits return clear, caution or scam. Any wallet, DEX, launchpad or AI agent can call it inside its own transaction, and anyone can replay a verdict on the processor. In a backtest of 278 X Layer launches, all 222 tokens it blocked became honeypots or rugs, and it blocked none of the 26 still alive. Reading is free, enforcing costs 0.1% per guarded swap, and whoever tapes out a better detector takes over and earns half the fees.
+
+**电梯演讲**
+Krisis 是用 X Layer 上的 TapeOut 电路搭建的防诈骗防火墙。我们训练了一个识别诈骗代币的神经网络，把它编译成 1,389 个 NAND 门，和另外三个电路一起流片到我们自己的 TapeOut 处理器上：共 4 个电路、1,609 个门和 1 个锁存器。在任何人买入代币之前，Krisis 读取合约代码，在必定回滚的调用里试买试卖，由电路给出安全、警惕或诈骗的判定。任何钱包、DEX、发射平台或 AI 代理都能在自己的交易里调用它，任何人都能在处理器上重放判定。在对 278 个 X Layer 新币的回测中，被拦截的 222 个代币全部变成貔貅盘或跑路盘，26 个存活代币无一被误拦。读取免费，强制拦截每笔受保护交易收 0.1%，谁流片出更好的检测器，就能取而代之并获得一半手续费。
+
 **One line:** A scam-token detector that lives onchain: a trained neural network taped out as TapeOut circuits on X Layer, which any wallet, DEX, launchpad or AI agent can ask "is this token a trap?" before it buys.
 
 **Links**
-- GitHub: https://github.com/victorjayeoba/tripwire
-- Live app: [Vercel URL]
+- GitHub: https://github.com/victorjayeoba/krisis
+- Live app: https://usekrisis.vercel.app
 - Demo video: [YouTube URL]
 
 **Processor and circuits (X Layer mainnet)**
-- Processor (`KRIS`): [address from 196.json]
-- Circuit IDs: C1 encoder [id], C2 detector [id], C3 deployer mark [id], C4 verdict [id]
-- KrisisGuard: [address] · ModelMarket: [address] · FeatureExtractor: [address] · TradeSim: [address]
+- Processor (`KRIS`): 0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc
+- Circuit IDs: C1 encoder 1, C2 detector 2, C3 deployer mark 3, C4 verdict 4
+- KrisisGuard: 0xa66f9DbCb28695Dd786c384a16C39544311a4210 · ModelMarket: 0x460A549767444b0A43093AA9ac064fCB88d64a24 · FeatureExtractor: 0xd9AA718ca7C11B7Ad004d0e66F73558DD469F70A · TradeSim: 0x6D73FD3275c03Fc0E1d4b771e724DA016B0109cB
 
 **What it does**
 Krisis reads a token's own bytecode and runs a tiny buy and sell inside a call that always reverts. Four TapeOut circuits turn that into a verdict: an encoder (C1), a trained ternary neural network with 1,389 NAND gates (C2), a per-deployer latch run with `step` (C3), and a verdict circuit (C4) that combines the model with hard trade rules. Scam blocks, caution warns, clear passes. Every verdict can be replayed on the processor.

@@ -46,11 +46,10 @@ Krisis is a scam-token detector that lives onchain. A neural network, trained on
 
 | | |
 | --- | --- |
-| **Check any token** (no wallet needed) | _live link: pending mainnet deploy_ |
-| **Watch the demo** (2:30) | _video link: pending_ |
-| **See every verdict** (Feed) and **scam alerts** (TapeSend inbox) | _live link: pending mainnet deploy_ |
-| **The model market** | _live link: pending mainnet deploy_ |
-| **On-chain edition** (DeWEB) | _pending_ |
+| **Check any token** (no wallet needed) | [usekrisis.vercel.app/check](https://usekrisis.vercel.app/check) |
+| **Watch the demo** (2:16) | _video link: pending_ |
+| **See every verdict** (Feed) and **scam alerts** (TapeSend inbox) | [Feed](https://usekrisis.vercel.app/feed) · [Alerts](https://usekrisis.vercel.app/alerts) |
+| **The model market** | [Market](https://usekrisis.vercel.app/market) |
 
 Try these real X Layer tokens from the backtest:
 
@@ -109,10 +108,10 @@ Screenshots from the app running against an X Layer mainnet fork, with the contr
 | | |
 | --- | --- |
 | Chain | X Layer mainnet (196) |
-| Processor (`KRIS`) | _pending deploy_ |
-| Circuit IDs | C1 encoder, C2 detector, C3 deployer mark, C4 verdict: _pending deploy_ |
-| KrisisGuard | _pending deploy_ |
-| ModelMarket | _pending deploy_ |
+| Processor (`KRIS`) | [`0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc`](https://www.oklink.com/x-layer/address/0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc) |
+| Circuit IDs | C1 encoder `1`, C2 detector `2`, C3 deployer mark `3`, C4 verdict `4` |
+| KrisisGuard | [`0xa66f9DbCb28695Dd786c384a16C39544311a4210`](https://www.oklink.com/x-layer/address/0xa66f9DbCb28695Dd786c384a16C39544311a4210) |
+| ModelMarket | [`0x460A549767444b0A43093AA9ac064fCB88d64a24`](https://www.oklink.com/x-layer/address/0x460A549767444b0A43093AA9ac064fCB88d64a24) |
 | Built | Everything in this repo was built during the event (first commit Dec 3, 2026) |
 
 ## The problem
