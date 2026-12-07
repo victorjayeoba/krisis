@@ -112,6 +112,10 @@ Screenshots from the app running against an X Layer mainnet fork, with the contr
 | Circuit IDs | C1 encoder `1`, C2 detector `2`, C3 deployer mark `3`, C4 verdict `4` |
 | KrisisGuard | [`0xa66f9DbCb28695Dd786c384a16C39544311a4210`](https://www.oklink.com/x-layer/address/0xa66f9DbCb28695Dd786c384a16C39544311a4210) |
 | ModelMarket | [`0x460A549767444b0A43093AA9ac064fCB88d64a24`](https://www.oklink.com/x-layer/address/0x460A549767444b0A43093AA9ac064fCB88d64a24) |
+| FeatureExtractor | [`0xd9AA718ca7C11B7Ad004d0e66F73558DD469F70A`](https://www.oklink.com/x-layer/address/0xd9AA718ca7C11B7Ad004d0e66F73558DD469F70A) |
+| TradeSim | [`0x6D73FD3275c03Fc0E1d4b771e724DA016B0109cB`](https://www.oklink.com/x-layer/address/0x6D73FD3275c03Fc0E1d4b771e724DA016B0109cB) |
+| Seed detector | Circuit `2`, scored onchain by ModelMarket: 815 of 914 over 457 test samples, crowned champion |
+| All addresses | [`contracts/deployments/196.json`](contracts/deployments/196.json) |
 | Built | Everything in this repo was built during the event (first commit Dec 3, 2026) |
 
 ## The problem
