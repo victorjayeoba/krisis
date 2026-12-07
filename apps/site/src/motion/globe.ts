@@ -1,12 +1,14 @@
 import gsap from "gsap";
 import type { Address } from "viem";
-import { client, erc20Abi } from "@/lib/chain";
+import { client, erc20Abi, WOKB } from "@/lib/chain";
 import { decisions } from "@/lib/events";
 import { runCheck, verdictOf, type Report } from "@/lib/report";
 import { TONE, WORD } from "@/components/Verdict";
 
 const GREEN = [153, 255, 75];
 const TILT = -0.42;
+const SLOTS = 3;
+const STEP = 2.8;
 const USDT0: Address = "0x779Ded0c9e1022225f8E0630b35a9b54bE713736";
 
 // The hero globe: a rotating dome of pins, one per checked token, with two live verdict cards.
@@ -65,20 +67,38 @@ export function globe(figure: HTMLElement) {
   seen.observe(canvas);
   window.addEventListener("resize", size);
 
+  // Cards ride a conveyor across the dome like the original: in blurred on the left, sharp
+  // over the middle, out on the right. One enters every STEP seconds with the next token.
   const holder = figure.parentElement!;
-  const cards = [
-    card(holder, "left-[3%] top-[48%] md:left-[14%]"),
-    card(holder, "right-[3%] top-[64%] md:right-[14%]"),
-  ];
-  const show = gsap
-    .timeline({ delay: 4 })
-    .from(cards, { opacity: 0, y: 16, duration: 0.8, stagger: 0.4, ease: "power2.out" })
-    .to(cards, { y: -6, duration: 2.6, yoyo: true, repeat: -1, ease: "sine.inOut", stagger: 1.3 });
-  fill(cards);
+  const items = [row("Checking a token…", "", "")];
+  let next = 0;
+  load(items);
+  const cards = Array.from({ length: SLOTS }, () => card(holder));
+  const show = cards.map((el, i) =>
+    gsap
+      .timeline({ delay: 3.6 + i * STEP, repeat: -1 })
+      .call(() => void (el.innerHTML = items[next++ % items.length]))
+      .fromTo(
+        el,
+        { left: "8%", top: "34%", opacity: 0, scale: 0.92, filter: "blur(10px)" },
+        {
+          keyframes: {
+            "18%": { left: "24%", top: "52%", opacity: 1, scale: 1, filter: "blur(0px)" },
+            "50%": { left: "50%", top: "60%" },
+            "80%": { left: "76%", top: "44%", opacity: 1, filter: "blur(1px)" },
+            "100%": { left: "88%", top: "30%", opacity: 0, scale: 0.94, filter: "blur(10px)" },
+            easeEach: "sine.inOut",
+          },
+          duration: STEP * (SLOTS - 1),
+          ease: "none",
+        },
+      )
+      .to({}, { duration: STEP }),
+  );
 
   return () => {
     intro.kill();
-    show.kill();
+    show.forEach((t) => t.kill());
     seen.disconnect();
     gsap.ticker.remove(tick);
     window.removeEventListener("resize", size);
@@ -104,10 +124,10 @@ function sphere(n: number) {
   });
 }
 
-function card(holder: HTMLElement, place: string) {
+function card(holder: HTMLElement) {
   const el = document.createElement("div");
-  el.className = `absolute ${place} z-2 w-[46%] max-w-[260px] rounded-[10px] border border-white/15 bg-[#0d0e0d]/75 px-3 py-2.5 text-[10px] text-white backdrop-blur-sm sm:text-[12px]`;
-  el.innerHTML = row("Checking a token…", "", "");
+  el.className =
+    "absolute z-2 w-[46%] max-w-[260px] -translate-1/2 rounded-[10px] border border-white/15 bg-[#1a1b1a]/80 px-3 py-2.5 text-[10px] text-white opacity-0 backdrop-blur-md sm:w-[18%] sm:min-w-[220px] sm:text-[12px]";
   holder.append(el);
   return el;
 }
@@ -118,15 +138,12 @@ function row(title: string, sell: string, verdict: string, tone = "#ffffff") {
     <p class="mt-1 flex items-center justify-between text-white/50">Verdict:${verdict ? `<span class="rounded-[4px] px-1.5 py-0.5" style="color:${tone};background:${tone}1f">${verdict}</span>` : ""}</p>`;
 }
 
-async function fill(cards: HTMLElement[]) {
-  const flagged = await decisions()
-    .then((d) => d.find((x) => x.flagged)?.token)
-    .catch(() => undefined);
-  const tokens = [flagged, USDT0];
-  await Promise.all(
-    cards.map(async (el, i) => {
-      const token = tokens[i];
-      if (!token) return void (el.innerHTML = row("No flagged token yet", "", ""));
+// Every token the guard has judged, plus two known-good ones, rendered once into card rows.
+async function load(items: string[]) {
+  const judged = await decisions().catch(() => []);
+  const tokens = [...new Set([...judged.map((d) => d.token), USDT0, WOKB])].slice(0, 8);
+  const rows = await Promise.all(
+    tokens.map(async (token) => {
       try {
         const [r, symbol] = await Promise.all([
           runCheck(token),
@@ -135,17 +152,14 @@ async function fill(cards: HTMLElement[]) {
             .catch(() => ""),
         ]);
         const v = verdictOf(r);
-        el.innerHTML = row(
-          `${symbol ? `${symbol}: ` : ""}${short(token)}`,
-          sellText(r),
-          WORD[v],
-          TONE[v],
-        );
+        return row(`${symbol ? `${symbol}: ` : ""}${short(token)}`, sellText(r), WORD[v], TONE[v]);
       } catch {
-        el.innerHTML = row(short(token), "Unavailable", "");
+        return undefined;
       }
     }),
   );
+  const ok = rows.filter((x): x is string => !!x);
+  if (ok.length) items.splice(0, items.length, ...ok);
 }
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;
