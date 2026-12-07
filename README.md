@@ -1,10 +1,38 @@
-# Krisis
+<p align="center">
+  <img src="docs/brand/krisis-logo-256.png" width="96" alt="Krisis logo" />
+</p>
 
-**A verdict on every X Layer token.**
+<h1 align="center">Krisis</h1>
+
+<p align="center"><b>A verdict on every X Layer token.</b><br/>A trained neural network, taped out as logic gates, judging scam tokens onchain.</p>
+
+<p align="center">
+  <img alt="X Layer" src="https://img.shields.io/badge/X%20Layer-chain%20196-99ff4b?labelColor=141615" />
+  <img alt="TapeOut" src="https://img.shields.io/badge/TapeOut-4%20circuits%20%C2%B7%201%2C609%20NAND%20%2B%201%20LATCH-99ff4b?labelColor=141615" />
+  <img alt="Own processor" src="https://img.shields.io/badge/processor-KRIS-99ff4b?labelColor=141615" />
+  <img alt="TapeSend" src="https://img.shields.io/badge/TapeSend-scam%20alerts-99ff4b?labelColor=141615" />
+  <br/>
+  <img alt="Model" src="https://img.shields.io/badge/model-ternary%20net%2C%201%2C389%20gates-f2b84b?labelColor=141615" />
+  <img alt="Backtest" src="https://img.shields.io/badge/X%20Layer%20backtest-222%2F222%20blocks%20went%20bad-ff6b5e?labelColor=141615" />
+  <img alt="Tests" src="https://img.shields.io/badge/Foundry-25%20tests-f2b84b?labelColor=141615" />
+  <img alt="Hackathon" src="https://img.shields.io/badge/built%20for-X%20Layer%20TapeOut%20Accelerate-f2f2f2?labelColor=141615" />
+</p>
+
+<p align="center">
+  <a href="#try-it-in-one-minute">Try it</a> ·
+  <a href="#for-judges">For judges</a> ·
+  <a href="docs/BACKTEST.md">Backtest</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#business">Business</a> ·
+  <a href="#中文简介">中文</a>
+</p>
+
+| 278 | 222 of 222 | 0 of 26 | 10 | 1,389 |
+| :---: | :---: | :---: | :---: | :---: |
+| real X Layer launches backtested | blocks that later rugged or became honeypots | live tokens wrongly blocked | rugs the model called while a sell test still passed them | NAND gates in the trained detector |
 
 Krisis is a scam-token detector that lives onchain. A neural network, trained on 2,490 real tokens, is compiled into NAND gates and taped out as TapeOut circuits on X Layer. Any wallet, DEX, launchpad or AI agent can ask it "is this token a trap?" inside its own transaction, and nobody can quietly change the answer.
 
-**English** · [中文](#中文简介)
 
 > **Backtested on X Layer:** we checked 278 real tokens the way Krisis would have seen them 20 seconds after launch. Krisis blocked 222. **All 222 later became honeypots or rugs. It blocked none of the 26 that are still alive.** [Full backtest](docs/BACKTEST.md)
 
