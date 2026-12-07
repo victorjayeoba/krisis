@@ -1,0 +1,28 @@
+{
+  "name": "@krisis/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "port": "node scripts/port.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "sync": "node scripts/sync.ts"
+  },
+  "dependencies": {
+    "@rive-app/webgl2": "^2.39.2",
+    "@krisis/sdk": "workspace:*",
+    "gsap": "^3.15.1",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.8"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3"
+  }
+}

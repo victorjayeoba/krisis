@@ -1,0 +1,10 @@
+/* Same layer order the ported page's own Tailwind build uses, so neither reshuffles the other. */
+@layer theme, base, components, utilities;
+/* Tailwind without its reset: the ported page ships its own compiled styles. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+body.gRCkYG_variable.daCgAq_variable {
+  --font-cambon: var(--stand-in-serif), Georgia, serif;
+  --font-cofo-gothic: var(--stand-in-sans), Arial, sans-serif;
+}
