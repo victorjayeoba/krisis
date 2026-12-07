@@ -27,7 +27,7 @@ interface IERC721Min {
 /// Dry run (default, spends nothing):
 ///   forge script script/Deploy.s.sol --rpc-url xlayer --sender <your address>
 /// Real deploy (signs with a Foundry keystore, never a raw key):
-///   MAX_OKB=0.2 forge script script/Deploy.s.sol --rpc-url xlayer --account <keystore name> --broadcast --slow
+///   MAX_OKB=200000000000000000 forge script script/Deploy.s.sol --rpc-url xlayer --account <keystore name> --broadcast --slow
 contract Deploy is Script, Circuits {
     address constant WOKB = 0xe538905cf8410324e03A5A23C1c177a474D59b2b;
     address constant POTATO_FACTORY = 0x630DB8E822805c82Ca40a54daE02dd5aC31f7fcF;
@@ -76,6 +76,19 @@ contract Deploy is Script, Circuits {
 
         require(market.championId() == ids[1], "seed detector not crowned");
         _write(cpu, ids, guard, market, sim);
+    }
+
+    /// @notice Finishes the seed benchmark if a deploy stopped partway, then writes the deployment file.
+    ///   forge script script/Deploy.s.sol --sig "resume(address)" <market> --rpc-url xlayer --account <keystore name> --broadcast --slow
+    function resume(ModelMarket market) external {
+        uint256 id = market.submitted(0);
+        (, uint32 next,, bool done) = market.entries(id);
+        vm.startBroadcast();
+        for (uint256 i = next; !done && i < market.sampleCount(); i += BENCH_BATCH) market.benchmark(id, BENCH_BATCH);
+        vm.stopBroadcast();
+        KrisisGuard guard = market.guard();
+        require(market.championId() == id, "seed detector not crowned");
+        _write(address(guard.cpu()), [guard.c1Id(), id, guard.c3Id(), guard.c4Id()], guard, market, guard.sim());
     }
 
     /// @dev open() has no fee getter; its FeeTooLow(sent, needed) revert carries the price. Probed on

@@ -58,7 +58,7 @@ cd contracts && forge script script/Deploy.s.sol --rpc-url xlayer --account trip
 3. Real deploy. Needs about 0.17 OKB on the wallet.
 
 ```bash
-cd contracts && MAX_OKB=0.2 forge script script/Deploy.s.sol --rpc-url xlayer --account tripwire-deployer --broadcast --slow
+cd contracts && MAX_OKB=200000000000000000 forge script script/Deploy.s.sol --rpc-url xlayer --account tripwire-deployer --broadcast --slow
 ```
 
 Addresses and circuit ids land in `contracts/deployments/196.json`.

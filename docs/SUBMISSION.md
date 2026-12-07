@@ -19,7 +19,7 @@ cd ~/dev/hack/xlayer-tapeout/contracts && forge script script/Deploy.s.sol --rpc
 Real deploy. Only after the dry run looks right:
 
 ```bash
-cd ~/dev/hack/xlayer-tapeout/contracts && MAX_OKB=0.2 forge script script/Deploy.s.sol --rpc-url xlayer --account tripwire-deployer --broadcast --slow
+cd ~/dev/hack/xlayer-tapeout/contracts && MAX_OKB=200000000000000000 forge script script/Deploy.s.sol --rpc-url xlayer --account tripwire-deployer --broadcast --slow
 ```
 
 It writes `contracts/deployments/196.json`. After that, I point the app at mainnet, fill in the README addresses and push.
