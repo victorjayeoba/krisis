@@ -128,22 +128,24 @@ const relogo = (s) => {
 };
 
 // Drops a whole section (and the padded wrapper section it sits alone in) by matching tags.
-const dropSection = (s, marker) => {
+const dropSection = (s, marker, tag = "section") => {
   const inner = s.indexOf(marker);
   if (inner < 0) throw new Error(`Section not found: ${marker}`);
-  const start = s.lastIndexOf("<section", inner - 1);
-  const tags = /<(\/?)section\b/g;
+  const start = s.lastIndexOf(`<${tag}`, inner);
+  const tags = new RegExp(`<(/?)${tag}\\b`, "g");
   tags.lastIndex = start;
   for (let depth = 0, m; (m = tags.exec(s));) {
     depth += m[1] ? -1 : 1;
-    if (!depth) return s.slice(0, start) + s.slice(m.index + "</section>".length);
+    if (!depth) return s.slice(0, start) + s.slice(m.index + `</${tag}>`.length);
   }
-  throw new Error(`Unclosed section: ${marker}`);
+  throw new Error(`Unclosed ${tag}: ${marker}`);
 };
 
 const rebrand = (s) => {
   s = dropSection(s, '<section aria-roledescription="carousel"');
   s = dropSection(s, ">Fyxer scales globally without letting tax compliance slow them down</h3>");
+  // The original site's cookie banner (CookieYes) has no script behind it here.
+  while (s.includes('<div class="cky-')) s = dropSection(s, '<div class="cky-', "div");
   s = relogo(s);
   const [start, end] = [s.indexOf("<h1"), s.indexOf("</h1>")];
   s = s.slice(0, start) + swap(relabel(s.slice(start, end), hero), hero) + s.slice(end);
@@ -182,7 +184,7 @@ const link = (s) => {
 const dropBlog = (s) =>
   s.replace(/<section(?:(?!<section)[\s\S])*?Everything we learned building[\s\S]*?<\/section>/, "");
 
-const REPO = "https://github.com/victorjayeoba/tripwire";
+const REPO = "https://github.com/victorjayeoba/krisis";
 const FOOTER_COLUMNS = [
   ["Product", [["Token Checker", "/check"], ["Verdict Feed", "/feed"], ["Scam Alerts", "/alerts"], ["Model Market", "/market"]]],
   ["Under the hood", [["X Layer Backtest", `${REPO}/blob/main/docs/BACKTEST.md`], ["The Circuits", `${REPO}#how-it-works`], ["bnn2tape", `${REPO}/tree/main/packages/bnn2tape`]]],

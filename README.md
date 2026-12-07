@@ -8,6 +8,12 @@ Krisis is a scam-token detector that lives onchain. A neural network, trained on
 
 > **Backtested on X Layer:** we checked 278 real tokens the way Krisis would have seen them 20 seconds after launch. Krisis blocked 222. **All 222 later became honeypots or rugs. It blocked none of the 26 that are still alive.** [Full backtest](docs/BACKTEST.md)
 
+<p align="center">
+<img src="docs/readme/hero.png" width="880" alt="Krisis landing page: the headline Scam detection for honeypots over a dome of green pins, with verdict cards for WOKB (Clear) and a flagged token (Scam) moving across it" />
+<br/>
+<sub>The landing page. Each card on the globe is a live verdict read from the guard contract.</sub>
+</p>
+
 ## Try it in one minute
 
 | | |
@@ -26,6 +32,39 @@ Try these real X Layer tokens from the backtest:
 | `0x13e69129a41f59a17103aa29ce2fbce72ecd7999` | **Scam** (bought but couldn't sell) | Honeypot |
 | `0x5f1f052a6c1430280e403356a1621e99fdce7777` | **Clear** | Alive |
 | `0xe7c795ba9cb3babcb5b18018eebfcca3a9c1d426` | **Caution** (warns, doesn't block) | Alive |
+
+## What it looks like
+
+Screenshots from the app running against an X Layer mainnet fork, with the contracts deployed and seeded by `scripts/fork-setup.sh`.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/readme/check-scam.png" alt="Check page showing a Scam verdict for token 0x3674...c471" /><br/>
+<sub><b>Scam.</b> The test trade bought the token but couldn't sell it, and its deployer had already launched a flagged token.</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/check-clear.png" alt="Check page showing a Clear verdict for USD₮0" /><br/>
+<sub><b>Clear.</b> USD₮0: a test buy and sell both went through with normal tax.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/readme/feed.png" alt="Feed page listing Decision events: WOKB and USD₮0 Clear, four tokens Scam, two with deployer flagged" /><br/>
+<sub><b>Feed.</b> Every <code>Decision</code> event the guard wrote, newest first, with the model that judged it.</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/alerts.png" alt="Alerts page showing TapeSend messages titled Krisis: scam token" /><br/>
+<sub><b>Alerts.</b> Each flagged scam posts a public TapeSend message any wallet or bot can read.</sub>
+</td>
+</tr>
+</table>
+
+<p align="center">
+<img src="docs/readme/market.png" width="880" alt="Model market page: champion circuit #2 scoring 815 of 914 on 457 test samples" />
+<br/>
+<sub><b>Model market.</b> The champion detector scores 815 of 914 on 457 public test samples. Beat it onchain and you replace it.</sub>
+</p>
 
 ## For judges
 
@@ -84,6 +123,12 @@ flowchart LR
 5. **C4** combines the model with hard trade rules: a token you can buy but not sell, or a tax of 50% or more, is a scam whatever the model says.
 
 **Scam blocks. Caution only warns. Clear passes.** `safeSwap` reverts on scam, and any contract can do the same with one call.
+
+<p align="center">
+<img src="docs/readme/chip-replay.png" width="880" alt="The four circuits C1 to C4 drawn as chips with their input and output pins for one scam token" />
+<br/>
+<sub>Every check shows the bits each circuit read and wrote. Here C3's latch says the deployer is marked, and C4 outputs scam. One click replays the same bits on the processor.</sub>
+</p>
 
 ### Call it from your contract
 
