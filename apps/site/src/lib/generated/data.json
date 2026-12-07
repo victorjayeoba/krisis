@@ -1,18 +1,18 @@
 {
   "deployment": {
-    "network": "fork",
+    "network": "196",
     "alertInbox": "0x0000000000000000000000c4c046ad646b58f91953da968a5783d73b97515cbd",
-    "block": 77903806,
+    "block": 77914386,
     "c1": 1,
     "c2": 2,
     "c3": 3,
     "c4": 4,
-    "featureExtractor": "0xd85bd7c256cB88b9526D776131a89Ffa8962425F",
-    "guard": "0xC773Cfd5fa6416B0a3f1a73f1abb47E083749ff2",
-    "market": "0x5aBDe17DE9B5Df9c4A8D4cF39596F728D36C151c",
+    "featureExtractor": "0xd9AA718ca7C11B7Ad004d0e66F73558DD469F70A",
+    "guard": "0xa66f9DbCb28695Dd786c384a16C39544311a4210",
+    "market": "0x460A549767444b0A43093AA9ac064fCB88d64a24",
     "processor": "0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc",
     "seedScore": 815,
-    "tradeSim": "0x3e9Cc9E1443233859D41222973fB832aA2dC22E8"
+    "tradeSim": "0x6D73FD3275c03Fc0E1d4b771e724DA016B0109cB"
   },
   "manifest": {
     "c1": {
