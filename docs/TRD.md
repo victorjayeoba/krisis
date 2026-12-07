@@ -56,7 +56,7 @@ xlayer-tapeout/
     circuits/           C1, C3, C4 hand-built netlists + exhaustive tests
     sdk/                shared ABIs, addresses, feature bit layout, types
   ml/                   uv project: dataset, features, train, export
-  apps/web/             Next.js static app
+  apps/site/            Next.js site and app (Check, Feed, Alerts, Market)
   .github/workflows/    ci.yml
 ```
 

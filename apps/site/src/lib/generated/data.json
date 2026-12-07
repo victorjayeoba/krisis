@@ -1,0 +1,62 @@
+{
+  "deployment": {
+    "network": "fork",
+    "alertInbox": "0x0000000000000000000000c4c046ad646b58f91953da968a5783d73b97515cbd",
+    "block": 77903806,
+    "c1": 1,
+    "c2": 2,
+    "c3": 3,
+    "c4": 4,
+    "featureExtractor": "0xd85bd7c256cB88b9526D776131a89Ffa8962425F",
+    "guard": "0xC773Cfd5fa6416B0a3f1a73f1abb47E083749ff2",
+    "market": "0x5aBDe17DE9B5Df9c4A8D4cF39596F728D36C151c",
+    "processor": "0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc",
+    "seedScore": 815,
+    "tradeSim": "0x3e9Cc9E1443233859D41222973fB832aA2dC22E8"
+  },
+  "manifest": {
+    "c1": {
+      "nIn": 44,
+      "nOut": 9,
+      "nands": 175,
+      "latches": 0
+    },
+    "c2": {
+      "nIn": 21,
+      "nOut": 2,
+      "nands": 1389,
+      "latches": 0
+    },
+    "c3": {
+      "nIn": 1,
+      "nOut": 1,
+      "nands": 5,
+      "latches": 1
+    },
+    "c4": {
+      "nIn": 10,
+      "nOut": 2,
+      "nands": 40,
+      "latches": 0
+    }
+  },
+  "test": {
+    "risky": {
+      "precision": 0.87,
+      "recall": 0.981,
+      "tp": 315,
+      "fp": 47,
+      "fn": 6,
+      "tn": 89
+    },
+    "scam": {
+      "precision": 0.96,
+      "recall": 0.894,
+      "tp": 287,
+      "fp": 12,
+      "fn": 34,
+      "tn": 124
+    }
+  },
+  "testRows": 457
+}
