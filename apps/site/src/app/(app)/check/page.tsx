@@ -120,6 +120,10 @@ export default function CheckPage() {
           {[
             ["USD₮0", USDT0],
             ["WOKB", WOKB],
+            // From docs/BACKTEST.md: a rug the model called at launch, a honeypot, a live token.
+            ["A rug", "0xbc0bf6bae45c4235ebc0e5725764790a1f271111"],
+            ["A honeypot", "0x13e69129a41f59a17103aa29ce2fbce72ecd7999"],
+            ["A live launch", "0x5f1f052a6c1430280e403356a1621e99fdce7777"],
           ].map(([l, a]) => (
             <button
               key={a}
