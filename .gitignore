@@ -11,3 +11,4 @@ __pycache__
 ml/data
 dist
 .next
+contracts/deployments/fork.json

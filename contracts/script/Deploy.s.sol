@@ -125,7 +125,7 @@ contract Deploy is Script, Circuits {
         vm.serializeUint(j, "seedScore", market.championScore());
         vm.serializeUint(j, "block", block.number);
         string memory out = vm.serializeAddress(j, "guard", address(guard));
-        vm.writeJson(out, string.concat("deployments/", vm.toString(block.chainid), ".json"));
+        vm.writeJson(out, vm.envOr("DEPLOY_FILE", string.concat("deployments/", vm.toString(block.chainid), ".json")));
         console.log("processor:", cpu);
         console.log("guard:", address(guard));
         console.log("market:", address(market));
