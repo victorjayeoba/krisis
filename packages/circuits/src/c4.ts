@@ -1,19 +1,9 @@
 import { Builder } from "bnn2tape/src/builder.ts";
+import { C4_INPUTS } from "@krisis/sdk/src/layout.ts";
+
+export { C4_INPUTS };
 
 // C4 Verdict. Model opinion + deployer mark + hard trade rules -> [risky, scam].
-export const C4_INPUTS = [
-  "modelRisky",
-  "modelScam",
-  "deployerMarked",
-  "noPool",
-  "bought",
-  "sold",
-  "buyTax>=15%",
-  "buyTax>=50%",
-  "sellTax>=15%",
-  "sellTax>=50%",
-] as const;
-
 type In = Record<(typeof C4_INPUTS)[number], number>;
 
 // Software reference. A pool exists but the sim could not sell what it bought, or a tax is

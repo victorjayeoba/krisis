@@ -60,3 +60,17 @@ export function detectorInputs(staticBits: number, codeSize: number): number[] {
     ...buckets({ codeSize, buyTaxBps: 0, sellTaxBps: 0 }).slice(0, CODE_BUCKETS.length),
   ];
 }
+
+// C4 Verdict inputs, in bit order. C4 combines the model with hard trade rules.
+export const C4_INPUTS = [
+  "modelRisky",
+  "modelScam",
+  "deployerMarked",
+  "noPool",
+  "bought",
+  "sold",
+  "buyTax>=15%",
+  "buyTax>=50%",
+  "sellTax>=15%",
+  "sellTax>=50%",
+] as const;
