@@ -43,6 +43,20 @@ export const routerAbi = parseAbi([
   "function getAmountsOut(uint256, address[]) view returns (uint256[])",
 ]);
 
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The public RPC rate-limits bursts, so back off and retry instead of failing the page. */
+async function retry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
+  for (let i = 0; ; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i >= tries - 1) throw e;
+      await sleep(600 * 2 ** i);
+    }
+  }
+}
+
 /** Scans back from the head in 100-block windows (the public RPC's getLogs limit) until it has
  *  `want` matches or reaches the deploy block.
  *  shortcut: client-side log scan, fine at hackathon volume; move to an indexer for real traffic. */
@@ -55,14 +69,14 @@ export async function scanBack<T>(
   const floor = BigInt(deployment.block);
   const found: T[] = [];
   let to = head;
-  for (let w = 0; w < maxWindows && to >= floor && found.length < want; w += 10) {
+  for (let w = 0; w < maxWindows && to >= floor && found.length < want; w += 5) {
     const ranges: [bigint, bigint][] = [];
-    for (let i = 0; i < 10 && to >= floor; i++) {
+    for (let i = 0; i < 5 && to >= floor; i++) {
       const from = to - 99n > floor ? to - 99n : floor;
       ranges.push([from, to]);
       to = from - 1n;
     }
-    const batches = await Promise.all(ranges.map(([f, t]) => fetch(f, t)));
+    const batches = await Promise.all(ranges.map(([f, t]) => retry(() => fetch(f, t))));
     for (const b of batches) found.push(...b.reverse());
   }
   return found;
