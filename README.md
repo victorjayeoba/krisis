@@ -62,7 +62,7 @@ Try these real X Layer tokens from the backtest:
 
 ## What it looks like
 
-Screenshots from the app running against an X Layer mainnet fork, with the contracts deployed and seeded by `scripts/fork-setup.sh`.
+Feed and Alerts are from X Layer mainnet: three real scam tokens flagged by the deployed guard. The check and chip screenshots are from a mainnet fork seeded by `scripts/fork-setup.sh`.
 
 <table>
 <tr>
@@ -77,12 +77,12 @@ Screenshots from the app running against an X Layer mainnet fork, with the contr
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/readme/feed.png" alt="Feed page listing Decision events: WOKB and USD₮0 Clear, four tokens Scam, two with deployer flagged" /><br/>
+<img src="docs/readme/feed.png" alt="Feed page on mainnet listing three tokens judged Scam by model 2, deployers flagged" /><br/>
 <sub><b>Feed.</b> Every <code>Decision</code> event the guard wrote, newest first, with the model that judged it.</sub>
 </td>
 <td width="50%" valign="top">
 <img src="docs/readme/alerts.png" alt="Alerts page showing TapeSend messages titled Krisis: scam token" /><br/>
-<sub><b>Alerts.</b> Each flagged scam posts a public TapeSend message any wallet or bot can read.</sub>
+<sub><b>Alerts.</b> Live on mainnet. Each flagged scam posts a public TapeSend message any wallet or bot can read.</sub>
 </td>
 </tr>
 </table>

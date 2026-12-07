@@ -69,9 +69,11 @@ export async function scanBack<T>(
   const floor = BigInt(deployment.block);
   const found: T[] = [];
   let to = head;
-  for (let w = 0; w < maxWindows && to >= floor && found.length < want; w += 5) {
+  for (let w = 0; w < maxWindows && to >= floor && found.length < want; w += 3) {
+    if (w > 0) await sleep(1000);
     const ranges: [bigint, bigint][] = [];
-    for (let i = 0; i < 5 && to >= floor; i++) {
+    // The public RPC allows 7 calls a second, counting each call inside a batch.
+    for (let i = 0; i < 3 && to >= floor; i++) {
       const from = to - 99n > floor ? to - 99n : floor;
       ranges.push([from, to]);
       to = from - 1n;
