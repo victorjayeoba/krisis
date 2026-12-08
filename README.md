@@ -24,6 +24,7 @@
   <a href="#try-it-in-one-minute">Try it</a> ·
   <a href="#for-judges">For judges</a> ·
   <a href="docs/BACKTEST.md">Backtest</a> ·
+  <a href="#case-file-one-rug-to-the-wei">Case file</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#business">Business</a> ·
   <a href="#中文简介">中文</a>
@@ -43,6 +44,20 @@ Krisis is a scam-token detector that lives onchain. A neural network, trained on
 <br/>
 <sub>The landing page. Each card on the globe is a live verdict read from the guard contract.</sub>
 </p>
+
+## Case file: one rug, to the wei
+
+A sell test passed this token. Krisis didn't. Every row below is onchain.
+
+| When (UTC, 20 Jun 2026) | What happened | Proof |
+| --- | --- | --- |
+| 11:28:02 | `0xbc0b…1111` gets a PotatoSwap pool. The deployer seeds it with 20.6 WOKB. | [pair `0xc583…f3d8`](https://web3.okx.com/explorer/x-layer/evm/address/0xc583cb949e2d51dc47162c2d31dc8ef663edf3d8), block 63185846 |
+| +20 s | Buy and sell both work, 0% tax. A sell test calls it safe. The Krisis model, given the same launch-time state, calls it **Scam** from the code alone. | [Backtest](docs/BACKTEST.md), and flagged on mainnet today in [`0x8113…82f1`](https://web3.okx.com/explorer/x-layer/evm/tx/0x8113356a44f6c6be5feec12807892ac39d68f3adf0afdf7580c6f922034982f1) |
+| next 20 min | 40 buys. The pool grows to 64.06 WOKB. | 54 `Swap` events on the pair |
+| 11:48:35 | The deployer `0x3E6a…AC1D`, the token's `owner()`, removes the liquidity and takes **64.018806878683641880 WOKB**. | [`0x02ff5d…f94a`](https://web3.okx.com/explorer/x-layer/evm/tx/0x02ff5dd58f25351e243aa8a93b1135c7f5ba77a07024c3fdbe030365836df94a), `Burn` event |
+| next block | The deployer dumps the leftover tokens. The pool is left with 0.0000633 WOKB. | [`0x9eafaf…b61d`](https://web3.okx.com/explorer/x-layer/evm/tx/0x9eafaff9bfb31eb0c14072bcb5ec33522f414e566dab5a6ae834b6324cc0b61d) |
+
+**43.42 WOKB taken from buyers in 20 minutes 33 seconds.** Krisis was not live on mainnet in June: the call comes from replaying the token as it looked 20 seconds after launch, the same way as the whole [backtest](docs/BACKTEST.md).
 
 ## Try it in one minute
 

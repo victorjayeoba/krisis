@@ -41,6 +41,7 @@ Krisis is a scam-token detector that runs onchain: a trained neural network comp
 | Flag 1: honeypot `0x5697…69bd`, deployer marked, TapeSend message 0 | [`0xd026c4…208c`](https://web3.okx.com/explorer/x-layer/evm/tx/0xd026c406aabdcda2b9ad7ebfcf8c145064d8cb51e3a0cfe7eed3e345c6d1208c) |
 | Flag 2: honeypot `0x683c…87b2`, its deployer already marked by C3 | [`0x9e2b53…b357`](https://web3.okx.com/explorer/x-layer/evm/tx/0x9e2b533a7e829867fb53f9313aa592a6a090e49aa03ec9a1a36366303df6b357) |
 | Flag 3: rug `0xbc0b…1111`, called by the model from code alone | [`0x811335…82f1`](https://web3.okx.com/explorer/x-layer/evm/tx/0x8113356a44f6c6be5feec12807892ac39d68f3adf0afdf7580c6f922034982f1) |
+| Case file: the `0xbc0b` deployer pulls 64.018806878683641880 WOKB, 20 min after launch ([full story](../README.md#case-file-one-rug-to-the-wei)) | [`0x02ff5d…f94a`](https://web3.okx.com/explorer/x-layer/evm/tx/0x02ff5dd58f25351e243aa8a93b1135c7f5ba77a07024c3fdbe030365836df94a) |
 | Flag 4: honeypot `0x13e6…7999` | [`0xb5ae37…336e`](https://web3.okx.com/explorer/x-layer/evm/tx/0xb5ae377ed906bfe478bcc803da6a91d296f544eae941aad94e59a468283c336e) |
 | DeWEB site `tape://1.2.501.tape`, activated and paid | [Status page](https://1-2-501.tapekit.org/.tape/status) |
 
