@@ -2,5 +2,11 @@
   "name": "@krisis/sdk",
   "private": true,
   "type": "module",
-  "main": "src/layout.ts"
+  "main": "src/client.ts",
+  "scripts": {
+    "test:live": "node --test test/"
+  },
+  "dependencies": {
+    "viem": "^2.58.8"
+  }
 }

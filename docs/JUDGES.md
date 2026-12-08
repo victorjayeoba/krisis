@@ -81,6 +81,31 @@ cast call 0x460A549767444b0A43093AA9ac064fCB88d64a24 'championScore()(uint256)' 
 # 815
 ```
 
+**4. Check the circuits.** C2, the trained detector, has 21 inputs, 2 outputs and 1,389 gates. The guard owns C4; our deployer owns C1 to C3.
+
+```bash
+cast call 0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc 'circuitInfo(uint256)(uint256,uint256,uint256,uint256)' 2 --rpc-url https://rpc.xlayer.tech
+# 21, 2, 0, 1389
+cast call 0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc 'ownerOf(uint256)(address)' 4 --rpc-url https://rpc.xlayer.tech
+# 0xa66f9DbCb28695Dd786c384a16C39544311a4210 (KrisisGuard)
+```
+
+**5. Count the TapeSend scam alerts.**
+
+```bash
+cast call 0xe61A9C7213a6Aa616C246a2B569e555B417b25ee 'inboxCount(bytes32)(uint256)' \
+  0x0000000000000000000000c4c046ad646b58f91953da968a5783d73b97515cbd --rpc-url https://rpc.xlayer.tech
+# 5
+```
+
+**6. Check the deployer mark.** The rug's deployer was flagged by C3, so their next token starts flagged.
+
+```bash
+cast call 0xa66f9DbCb28695Dd786c384a16C39544311a4210 'isMarked(address)(bool)' \
+  0x3E6a14DBFfA4Fe08Ac715124b688cA366e43AC1D --rpc-url https://rpc.xlayer.tech
+# true
+```
+
 ## Honest limits
 
 - **Caution is noisy.** It warns on 11 of 26 live X Layer tokens. That's why caution never blocks.

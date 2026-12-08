@@ -186,7 +186,7 @@ export default function CheckPage() {
 function Result({ token, report: r }: { token: Address; report: Report }) {
   const pins = circuitPins(r);
   const v = verdictOf(r);
-  const why = r.codeSize === 0 ? ["There is no contract at this address."] : reasons(r);
+  const why = reasons(r);
   const can = features(r);
   return (
     <section aria-live="polite" className="mt-20 border-t border-white/10 pt-12">

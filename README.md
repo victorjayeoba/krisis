@@ -119,7 +119,7 @@ Short on time? The [5-minute judging guide](docs/JUDGES.md) has a click path, ev
 | --- | --- | --- |
 | **User value and commercial potential** | 9 in 10 tokens launched against WOKB on PotatoSwap and UniV2 went bad. Krisis blocks them before the buy, free to read and paid to enforce. | [Backtest](docs/BACKTEST.md), [Business](#business) |
 | **Innovation** | A trained ML classifier running as TapeOut gates, plus an open market where a better model replaces it and its author gets paid. `bnn2tape` compiles any small ternary net to a TapeOut netlist. | [How it works](#how-it-works), `packages/bnn2tape` |
-| **Ecosystem integration** | Our own processor (`KRIS`), 4 circuits using both `eval` and `step`, live TapeSend alerts for every flagged scam, the full app hosted on DeWEB, ModelMarket scoring models onchain with `eval`. | [Built on TapeOut](#built-on-tapeout), [DeWEB edition](https://1-2-501.tapekit.org/) |
+| **Ecosystem integration** | Our own processor (`KRIS`), 4 circuits using both `eval` and `step`, live TapeSend alerts for every flagged scam, the full app hosted on DeWEB, ModelMarket scoring models onchain with `eval`. An MCP server and SDK so any AI agent can check a token before it buys. | [Built on TapeOut](#built-on-tapeout), [DeWEB edition](https://1-2-501.tapekit.org/), [For AI agents](#for-ai-agents) |
 | **Product readiness and UX** | Paste a token, get Clear / Caution / Scam with plain reasons and every circuit's bits. Replay any verdict on the processor. 25 Foundry tests, including end-to-end runs and the backtest on an X Layer fork. | [Run it](#run-it) |
 | **Demo video** | A real X Layer rug Krisis called at launch, the circuit deciding live, the model market. | [Watch (2:16)](https://www.youtube.com/watch?v=mzTUu1iPx_0) |
 
@@ -207,6 +207,46 @@ if (r.scam) revert("Krisis: scam token");
 
 `check` is free to read with `eth_call`. Calling it inside a transaction costs only gas.
 
+## For AI agents
+
+Any agent can ask Krisis before it buys. Three read-only tools: no key, nothing is signed or sent.
+
+| Tool | Returns |
+| --- | --- |
+| `krisis_check_token(token)` | `clear`, `risky` or `scam`, the reasons in plain words and what the token's code can do |
+| `krisis_recent_alerts(limit)` | The latest scam alerts posted through TapeSend |
+| `krisis_is_deployer_marked(address)` | Whether this wallet already launched a token Krisis flagged |
+
+Add it to Claude Code (or any MCP client) from a clone of this repo:
+
+```bash
+pnpm install
+claude mcp add krisis -- node packages/mcp/src/index.ts
+```
+
+Then ask: *"Should I buy 0xbc0bf6bae45c4235ebc0e5725764790a1f271111 on X Layer?"* The agent calls `krisis_check_token` and gets back:
+
+```json
+{
+  "verdict": "scam",
+  "reasons": [
+    "Its deployer already launched a token Krisis flagged as a scam.",
+    "The detector model matched its code to known scam tokens."
+  ],
+  "codeCanDo": ["It can block wallets from moving tokens", "The owner can switch trading on or off", "..."]
+}
+```
+
+The [`krisis-guard` skill](skills/krisis-guard/SKILL.md) tells the agent what to do with it: never buy a scam, ask on risky. For code, the same calls are in the SDK:
+
+```ts
+import { krisis } from "@krisis/sdk";
+
+const { verdict, reasons } = await krisis().check("0x...");
+```
+
+Both are tested against mainnet: `pnpm --dir packages/sdk test:live` and `pnpm --dir packages/mcp test:live`.
+
 ## The model
 
 | Output | Precision | Recall | Meaning |
@@ -281,6 +321,9 @@ cd apps/site && pnpm dev
 | `contracts/` | KrisisGuard, FeatureExtractor, TradeSim, ModelMarket, deploy script |
 | `packages/bnn2tape/` | Ternary neural net to TapeOut NAND netlist compiler |
 | `packages/circuits/` | C1, C3, C4 builders with software references, tested exhaustively |
+| `packages/sdk/` | Read-only client: `check`, `alerts`, `isMarked`, and the verdict wording the app uses |
+| `packages/mcp/` | MCP server so AI agents can check a token before buying |
+| `skills/krisis-guard/` | Agent skill: never buy a scam, ask on risky |
 | `ml/` | Dataset, training, exported weights |
 | `census/` | The X Layer backtest |
 | `apps/site/` | The checker, feed, alerts and market |
@@ -294,5 +337,6 @@ Krisis 是一个运行在链上的诈骗代币检测器。我们用 2,490 个真
 - **X Layer 回测：** 我们按照代币上线 20 秒后的状态检查了 278 个真实 X Layer 代币。Krisis 拦截了 222 个，**这 222 个后来全部变成了貔貅盘或跑路盘；仍然存活的 26 个代币中，一个都没有被误拦。**
 - **模型本身提前识别了 11 个跑路盘**，其中 10 个在上线时仍然可以正常卖出，单纯的卖出测试无法发现它们。
 - **TapeOut 生态集成：** 自有处理器 `KRIS`，4 个电路（同时使用 `eval` 和 `step`），每次标记诈骗都会通过 TapeSend 发送公开警报（已在主网上线），整个应用托管在链上的 DeWEB（tape://1.2.501.tape），ModelMarket 让任何人提交更好的模型并分享手续费。
+- **AI 代理：** 提供只读的 MCP 服务器和 SDK，任何 AI 代理在买入 X Layer 代币之前都可以先调用 Krisis 获取判决，无需私钥。
 - **商业模式：** 读取免费，执行收费。受保护的交易收取 0.1% 手续费，发射平台按次付费筛查，冠军模型作者获得一半手续费。
 - **判决：** 诈骗（拦截）、注意（只提醒，不拦截）、安全（放行）。
