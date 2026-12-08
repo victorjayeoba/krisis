@@ -1,5 +1,6 @@
 import { Inter, Newsreader } from "next/font/google";
 import "./globals.css";
+import { MobileMenu } from "@/components/MobileMenu";
 
 // Free stand-ins for Sphere's licensed Cambon and CoFo Gothic.
 const serif = Newsreader({ subsets: ["latin"], weight: "300", variable: "--stand-in-serif" });
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className={`gRCkYG_variable daCgAq_variable ${serif.variable} ${sans.variable} font-sans antialiased`}
       >
         {children}
+        <MobileMenu />
       </body>
     </html>
   );

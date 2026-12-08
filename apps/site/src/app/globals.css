@@ -8,3 +8,8 @@ body.gRCkYG_variable.daCgAq_variable {
   --font-cambon: var(--stand-in-serif), Georgia, serif;
   --font-cofo-gothic: var(--stand-in-sans), Arial, sans-serif;
 }
+
+/* The template's desktop dropdowns have no script to open them; hide them from keyboard and screen readers too. */
+header .container.hidden.absolute.inset-0 {
+  visibility: hidden !important;
+}
