@@ -16,3 +16,21 @@ contracts/deployments/fork.json
 Global Tax Compliance Software*
 apps/site/package-lock.json
 census/chunks/
+
+# Internal planning notes, kept local only
+docs/RIVALS.md
+docs/GAPS.md
+docs/WIN-PLAN.md
+docs/POLISH-PLAN.md
+docs/GATE1.md
+docs/GATE2.md
+docs/GATE3.md
+docs/GATE4.md
+docs/README-PLAN.md
+docs/PLAN.md
+docs/SUBMISSION.md
+docs/X-PROFILE.md
+docs/VIDEO.md
+docs/VIDEO-PRODUCTION.md
+docs/SITE-REBRAND.md
+docs/CONNECT.md
