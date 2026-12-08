@@ -1,15 +1,18 @@
 # Connecting Krisis end to end
 
-Verdict: the code is already connected. The blocker is that the contracts only exist on a local fork. The real work is a mainnet deploy, one sync command, and filling in the empty app pages.
+Status: done. Krisis is live on X Layer mainnet and the app reads from it. Addresses: [`contracts/deployments/196.json`](../contracts/deployments/196.json). Proof and a judge's path: [JUDGES.md](JUDGES.md).
 
 ## Where it stands
 
 | Piece | State |
 | --- | --- |
-| Contracts (Guard, ModelMarket, TradeSim, FeatureExtractor, 4 circuits) | Done, 24 fork tests pass, **not on mainnet** |
-| `apps/site` Check, Feed, Alerts, Market | Built in the site's design, read live from the fork. |
-| `apps/site` config | `npm run sync` copies ABIs + addresses into `src/lib/generated/`. Defaults to `fork.json`. |
-| `apps/site` buttons | Header nav, "Check a token" and "Open app" link to the app pages. Done. |
+| Contracts (Guard, ModelMarket, TradeSim, FeatureExtractor, 4 circuits) | **On mainnet.** Processor `KRIS` at `0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc`, circuits 1 to 4. Seed model scored 815 / 914 onchain and crowned. |
+| `apps/site` Check, Feed, Alerts, Market | Live at [usekrisis.vercel.app](https://usekrisis.vercel.app/check), reading mainnet. Feed and Alerts show real scam flags. |
+| `apps/site` config | Synced with `DEPLOYMENT=196 npm run sync`. |
+| TapeSend | Every flag posts a public alert to the Krisis inbox. |
+| DeWEB | The app is also published at `tape://1.2.501.tape` ([1-2-501.tapekit.org](https://1-2-501.tapekit.org/)). |
+
+The steps below are the plan we followed, kept as a record.
 
 ## Steps, in order
 
@@ -28,10 +31,5 @@ Verdict: the code is already connected. The blocker is that the contracts only e
    - Swap: needs a wallet and real funds. Cut it from the nav today unless there's time left.
 7. **Link the buttons** (done): one site, the marketing pages and the app share the same header.
 8. **Host** (you pick): Vercel for both apps is fastest. Publishing to DeWEB inside the C4 container is the TapeOut-native option and scores better, but it costs more time.
-
-## What I need from you
-
-- Steps 1 to 3 (funds, keystore password, the OK on the amount).
-- The hosting choice.
 
 Writes (flag, submit model, swap) need a connected wallet. The judges' path can run fully read only, so they're not on the critical path.
