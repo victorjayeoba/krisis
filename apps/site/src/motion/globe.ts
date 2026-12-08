@@ -139,27 +139,51 @@ function row(title: string, sell: string, verdict: string, tone = "#ffffff") {
 }
 
 // Every token the guard has judged, plus two known-good ones, rendered once into card rows.
+// Demo tokens from the backtest go first, so the cards show a scam, a clear and a no-pool verdict
+// within seconds. Tokens from the feed follow once those are on screen.
+const FIRST: Address[] = [
+  "0xbc0bf6bae45c4235ebc0e5725764790a1f271111",
+  "0x5f1f052a6c1430280e403356a1621e99fdce7777",
+  "0x13e69129a41f59a17103aa29ce2fbce72ecd7999",
+  USDT0,
+  WOKB,
+];
+
 async function load(items: string[]) {
+  let placeholder = true;
+  const add = (card: string) => {
+    if (placeholder) items.splice(0, items.length);
+    placeholder = false;
+    items.push(card);
+  };
+  await checkInPairs(FIRST, add);
   const judged = await decisions().catch(() => []);
-  const tokens = [...new Set([...judged.map((d) => d.token), USDT0, WOKB])].slice(0, 8);
-  const rows = await Promise.all(
-    tokens.map(async (token) => {
-      try {
-        const [r, symbol] = await Promise.all([
-          runCheck(token),
-          client
-            .readContract({ address: token, abi: erc20Abi, functionName: "symbol" })
-            .catch(() => ""),
-        ]);
-        const v = verdictOf(r);
-        return row(`${symbol ? `${symbol}: ` : ""}${short(token)}`, sellText(r), WORD[v], TONE[v]);
-      } catch {
-        return undefined;
-      }
-    }),
-  );
-  const ok = rows.filter((x): x is string => !!x);
-  if (ok.length) items.splice(0, items.length, ...ok);
+  const seen = new Set(FIRST.map((t) => t.toLowerCase()));
+  const more = judged.map((d) => d.token).filter((t) => !seen.has(t.toLowerCase()));
+  await checkInPairs(more.slice(0, 5), add);
+}
+
+// Two at a time keeps the heavy check calls under the public RPC's rate limit.
+async function checkInPairs(tokens: Address[], add: (card: string) => void) {
+  for (let i = 0; i < tokens.length; i += 2) {
+    const cards = await Promise.all(tokens.slice(i, i + 2).map(cardFor));
+    cards.forEach((c) => c && add(c));
+  }
+}
+
+async function cardFor(token: Address) {
+  try {
+    const [r, symbol] = await Promise.all([
+      runCheck(token),
+      client
+        .readContract({ address: token, abi: erc20Abi, functionName: "symbol" })
+        .catch(() => ""),
+    ]);
+    const v = verdictOf(r);
+    return row(`${symbol ? `${symbol}: ` : ""}${short(token)}`, sellText(r), WORD[v], TONE[v]);
+  } catch {
+    return undefined;
+  }
 }
 
 const short = (a: string) => `${a.slice(0, 6)}…${a.slice(-4)}`;

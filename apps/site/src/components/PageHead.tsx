@@ -1,3 +1,4 @@
+import type { ScanProgress } from "@/lib/chain";
 import { Scan } from "./Scan";
 
 /** Serif page title whose last words scan in green, plus a muted intro. */
@@ -24,4 +25,16 @@ export function PageHead({
 export function Status({ error, loading }: { error: string; loading: string }) {
   if (error) return <p className="text-[#ff6b5e]">{error}</p>;
   return <p className="text-white/50">{loading}</p>;
+}
+
+/** One quiet line under a list while its log scan is still walking back to the deploy block. */
+export function ScanLine({ progress, done }: { progress?: ScanProgress; done: boolean }) {
+  if (done || !progress) return null;
+  const pct = Number((progress.scanned * 100n) / (progress.total || 1n));
+  return (
+    <p className="mt-4 text-sm text-white/40">
+      Scanning X Layer: {progress.scanned.toLocaleString("en")} of{" "}
+      {progress.total.toLocaleString("en")} blocks ({pct}%)
+    </p>
+  );
 }

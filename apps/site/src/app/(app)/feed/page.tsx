@@ -1,21 +1,22 @@
 "use client";
 
-import { PageHead, Status } from "@/components/PageHead";
+import { PageHead, ScanLine, Status } from "@/components/PageHead";
 import { TokenName } from "@/components/TokenName";
 import { Verdict } from "@/components/Verdict";
 import { explorer } from "@/lib/chain";
 import { decisions } from "@/lib/events";
-import { useLoad } from "@/lib/useLoad";
+import { useScan } from "@/lib/useLoad";
 
 export default function FeedPage() {
-  const { data, error } = useLoad(decisions);
+  const { data, progress, done, error } = useScan(decisions);
   return (
     <>
       <PageHead lead="Every verdict," scan="as it happened.">
         Each row is a Decision event the guard wrote onchain. Newest first, one row per token.
       </PageHead>
       {!data && <Status error={error} loading="Reading Decision events from X Layer." />}
-      {data && !data.length && <p className="text-white/50">No tokens have been judged yet.</p>}
+      {data && error && <Status error={error} loading="" />}
+      {done && !data?.length && <p className="text-white/50">No tokens have been judged yet.</p>}
       {data && data.length > 0 && (
         <ul className="border-t border-white/10">
           {data.map((d) => (
@@ -51,6 +52,7 @@ export default function FeedPage() {
           ))}
         </ul>
       )}
+      <ScanLine progress={progress} done={done} />
     </>
   );
 }

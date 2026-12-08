@@ -30,6 +30,7 @@ export const processorAbi = parseAbi([
 export const hubAbi = parseAbi([
   "event Sent(bytes32 indexed to, address indexed from, bytes32 indexed ref, uint256 inboxIndex, uint256 outboxIndex, bytes payload)",
   "function inboxCount(bytes32 to) view returns (uint256)",
+  "function inboxPage(bytes32 to, uint256 start, uint256 n) view returns ((address from, uint56 blockNumber, uint40 timestamp, bytes32 digest)[])",
 ]);
 export const erc20Abi = parseAbi([
   "function symbol() view returns (string)",
@@ -46,7 +47,7 @@ export const routerAbi = parseAbi([
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** The public RPC rate-limits bursts, so back off and retry instead of failing the page. */
-async function retry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
+export async function retry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
   for (let i = 0; ; i++) {
     try {
       return await fn();
@@ -57,16 +58,22 @@ async function retry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
   }
 }
 
+/** How far a log scan has got: it walks from `head` back down to the deploy block. */
+export type ScanProgress = { scanned: bigint; total: bigint };
+
 /** Scans back from the head in 100-block windows (the public RPC's getLogs limit) until it has
- *  `want` matches or reaches the deploy block.
+ *  `want` matches or reaches the deploy block. `onRound` gets the matches so far after every
+ *  round, so a page can show rows before the scan ends.
  *  shortcut: client-side log scan, fine at hackathon volume; move to an indexer for real traffic. */
 export async function scanBack<T>(
   fetch: (from: bigint, to: bigint) => Promise<T[]>,
+  onRound?: (found: T[], progress: ScanProgress) => void,
   want = 30,
   maxWindows = 300,
 ): Promise<T[]> {
   const head = await client.getBlockNumber();
   const floor = BigInt(deployment.block);
+  const total = head - floor + 1n;
   const found: T[] = [];
   let to = head;
   for (let w = 0; w < maxWindows && to >= floor && found.length < want; w += 3) {
@@ -80,6 +87,7 @@ export async function scanBack<T>(
     }
     const batches = await Promise.all(ranges.map(([f, t]) => retry(() => fetch(f, t))));
     for (const b of batches) found.push(...b.reverse());
+    onRound?.([...found], { scanned: to >= floor ? head - to : total, total });
   }
   return found;
 }

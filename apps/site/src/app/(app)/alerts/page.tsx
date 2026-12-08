@@ -1,12 +1,12 @@
 "use client";
 
-import { PageHead, Status } from "@/components/PageHead";
+import { PageHead, ScanLine, Status } from "@/components/PageHead";
 import { deployment, explorer, HUB } from "@/lib/chain";
 import { alerts } from "@/lib/events";
-import { useLoad } from "@/lib/useLoad";
+import { useScan } from "@/lib/useLoad";
 
 export default function AlertsPage() {
-  const { data, error } = useLoad(alerts);
+  const { data, progress, done, error } = useScan(alerts);
   return (
     <>
       <PageHead lead="Scam alerts," scan="posted onchain.">
@@ -21,7 +21,8 @@ export default function AlertsPage() {
         </span>
       </PageHead>
       {!data && <Status error={error} loading="Reading the TapeSend inbox." />}
-      {data && !data.length && (
+      {data && error && <Status error={error} loading="" />}
+      {done && !data?.length && (
         <p className="text-white/50">No alerts yet. Nothing has been flagged.</p>
       )}
       <ol className="grid gap-4">
@@ -45,6 +46,7 @@ export default function AlertsPage() {
           </li>
         ))}
       </ol>
+      <ScanLine progress={progress} done={done} />
     </>
   );
 }

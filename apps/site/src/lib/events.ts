@@ -1,5 +1,5 @@
 import { hexToString, type Address, type Hex } from "viem";
-import { client, deployment, HUB, hubAbi, scanBack } from "./chain";
+import { client, deployment, HUB, hubAbi, retry, scanBack, type ScanProgress } from "./chain";
 import { modelMarketAbi, krisisGuardAbi } from "./generated/abi";
 
 export type Decision = {
@@ -12,9 +12,28 @@ export type Decision = {
   flagged: boolean;
 };
 
-export async function decisions(): Promise<Decision[]> {
+type OnRows<T> = (rows: T[], progress?: ScanProgress) => void;
+
+export async function decisions(onRows?: OnRows<Decision>): Promise<Decision[]> {
   const flagged = new Set<string>();
-  const found = await scanBack(async (fromBlock, toBlock) => {
+  type Log = Awaited<
+    ReturnType<typeof client.getContractEvents<typeof krisisGuardAbi, "Decision">>
+  >[number];
+  const toRows = (found: Log[]) => {
+    const seen = new Set<string>();
+    return found
+      .filter((l) => !seen.has(l.args.token!) && seen.add(l.args.token!))
+      .map((l) => ({
+        token: l.args.token!,
+        risky: l.args.risky!,
+        scam: l.args.scam!,
+        detectorId: l.args.detectorId!,
+        block: l.blockNumber,
+        tx: l.transactionHash,
+        flagged: flagged.has(l.args.token!.toLowerCase()),
+      }));
+  };
+  const window = async (fromBlock: bigint, toBlock: bigint) => {
     const [d, f] = await Promise.all([
       client.getContractEvents({
         address: deployment.guard,
@@ -33,19 +52,36 @@ export async function decisions(): Promise<Decision[]> {
     ]);
     f.forEach((l) => flagged.add(l.args.token!.toLowerCase()));
     return d;
+  };
+  // Every flag also posts an alert, so the alert blocks give the flagged rows in a few calls.
+  // The full scan then fills in every other verdict.
+  const quick: Log[] = [];
+  for (const b of await inboxBlocks().catch(() => []))
+    quick.push(...(await retry(() => window(b, b))));
+  const merged = (found: Log[]) =>
+    toRows([...found, ...quick].sort((a, b) => Number(b.blockNumber - a.blockNumber)));
+  if (quick.length) onRows?.(merged([]));
+  const found = await scanBack(window, onRows && ((f, p) => onRows(merged(f), p)));
+  return merged(found);
+}
+
+/** The TapeSend hub indexes every message with its block, newest first here. */
+async function inboxBlocks(last = 30n) {
+  const to = deployment.alertInbox;
+  const count = await client.readContract({
+    address: HUB,
+    abi: hubAbi,
+    functionName: "inboxCount",
+    args: [to],
   });
-  const seen = new Set<string>();
-  return found
-    .filter((l) => !seen.has(l.args.token!) && seen.add(l.args.token!))
-    .map((l) => ({
-      token: l.args.token!,
-      risky: l.args.risky!,
-      scam: l.args.scam!,
-      detectorId: l.args.detectorId!,
-      block: l.blockNumber,
-      tx: l.transactionHash,
-      flagged: flagged.has(l.args.token!.toLowerCase()),
-    }));
+  const start = count > last ? count - last : 0n;
+  const page = await client.readContract({
+    address: HUB,
+    abi: hubAbi,
+    functionName: "inboxPage",
+    args: [to, start, count - start],
+  });
+  return [...new Set(page.map((m) => BigInt(m.blockNumber)))].reverse();
 }
 
 export type Alert = { subject: string; body: string; index: bigint; block: bigint; tx: Hex };
@@ -60,23 +96,32 @@ function readPayload(payload: Hex) {
   }
 }
 
-export async function alerts(): Promise<Alert[]> {
-  const found = await scanBack((fromBlock, toBlock) =>
-    client.getContractEvents({
-      address: HUB,
-      abi: hubAbi,
-      eventName: "Sent",
-      args: { to: deployment.alertInbox },
-      fromBlock,
-      toBlock,
-    }),
-  );
-  return found.map((l) => ({
-    ...readPayload(l.args.payload!),
-    index: l.args.inboxIndex!,
-    block: l.blockNumber,
-    tx: l.transactionHash,
-  }));
+export async function alerts(onRows?: OnRows<Alert>): Promise<Alert[]> {
+  type Log = Awaited<ReturnType<typeof client.getContractEvents<typeof hubAbi, "Sent">>>[number];
+  const toRows = (found: Log[]) =>
+    found.map((l) => ({
+      ...readPayload(l.args.payload!),
+      index: l.args.inboxIndex!,
+      block: l.blockNumber,
+      tx: l.transactionHash,
+    }));
+  const blocks = await inboxBlocks();
+  const found: Log[] = [];
+  for (const [i, b] of blocks.entries()) {
+    const logs = await retry(() =>
+      client.getContractEvents({
+        address: HUB,
+        abi: hubAbi,
+        eventName: "Sent",
+        args: { to: deployment.alertInbox },
+        fromBlock: b,
+        toBlock: b,
+      }),
+    );
+    found.push(...logs.reverse());
+    onRows?.(toRows(found), { scanned: BigInt(i + 1), total: BigInt(blocks.length) });
+  }
+  return toRows(found);
 }
 
 export type Entry = { id: bigint; author: Address; tested: number; score: number; done: boolean };
