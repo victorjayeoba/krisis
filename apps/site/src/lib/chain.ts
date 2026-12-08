@@ -21,7 +21,7 @@ export const client = createPublicClient({ chain, transport: http(rpcUrl, { batc
 export const HUB: Address = "0xe61A9C7213a6Aa616C246a2B569e555B417b25ee";
 export const WOKB: Address = "0xe538905cf8410324e03A5A23C1c177a474D59b2b";
 export const explorer = (kind: "address" | "tx", v: string) =>
-  `https://www.oklink.com/xlayer/${kind}/${v}`;
+  `https://web3.okx.com/explorer/x-layer/evm/${kind}/${v}`;
 
 export const processorAbi = parseAbi([
   "function eval(uint256 id, bytes inputs) view returns (bytes)",

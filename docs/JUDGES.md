@@ -30,18 +30,18 @@ Krisis is a scam-token detector that runs onchain: a trained neural network comp
 
 | What | Transaction or address |
 | --- | --- |
-| Processor "Krisis" (`KRIS`) created from the official factory | [`0xe2891e…8d0e`](https://www.oklink.com/x-layer/tx/0xe2891e388c30d5e15eb239e044dca07162ed0977093839a2a964673143598d0e) → [`0xa0DFB9…36Fc`](https://www.oklink.com/x-layer/address/0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc) |
-| C1 encoder taped out (circuit 1) | [`0x92893d…3975`](https://www.oklink.com/x-layer/tx/0x92893d49ce8ae6c29b2165a9ea9d781f3b2d33bcee894b245fd3df92875c3975) |
-| C2 detector, the trained net (circuit 2) | [`0x3bff8c…ff0c`](https://www.oklink.com/x-layer/tx/0x3bff8c5e5f268f6eff739d6cc326a4c3d053c225689262b4ecf800b4cbcbff0c) |
-| C3 deployer latch (circuit 3) | [`0xd52b8f…1913`](https://www.oklink.com/x-layer/tx/0xd52b8f9660b0b88743ed03c99d9e1d80030b02fd94db17dcae02213489b11913) |
-| C4 verdict (circuit 4) | [`0x5d0a41…f161`](https://www.oklink.com/x-layer/tx/0x5d0a418a75a0b732005efa34be2abcfe81957886079c5b160fcec6c56477f161) |
-| KrisisGuard deployed | [`0xa66f9D…4210`](https://www.oklink.com/x-layer/address/0xa66f9DbCb28695Dd786c384a16C39544311a4210) |
-| TapeSend alert container opened | [`0x2e3be7…ed92`](https://www.oklink.com/x-layer/tx/0x2e3be78798b31c3ec48abb7e54d736926edcee17f9319d35099d08a1b689ed92) |
-| Seed model scored 815 / 914 and crowned detector, in one tx | [`0x0186f0…9fee`](https://www.oklink.com/x-layer/tx/0x0186f065d69062dba9088f7cdd0c979ffcc426f457a5247a07ca1279115f9fee) |
-| Flag 1: honeypot `0x5697…69bd`, deployer marked, TapeSend message 0 | [`0xd026c4…208c`](https://www.oklink.com/x-layer/tx/0xd026c406aabdcda2b9ad7ebfcf8c145064d8cb51e3a0cfe7eed3e345c6d1208c) |
-| Flag 2: honeypot `0x683c…87b2`, its deployer already marked by C3 | [`0x9e2b53…b357`](https://www.oklink.com/x-layer/tx/0x9e2b533a7e829867fb53f9313aa592a6a090e49aa03ec9a1a36366303df6b357) |
-| Flag 3: rug `0xbc0b…1111`, called by the model from code alone | [`0x811335…82f1`](https://www.oklink.com/x-layer/tx/0x8113356a44f6c6be5feec12807892ac39d68f3adf0afdf7580c6f922034982f1) |
-| Flag 4: honeypot `0x13e6…7999` | [`0xb5ae37…336e`](https://www.oklink.com/x-layer/tx/0xb5ae377ed906bfe478bcc803da6a91d296f544eae941aad94e59a468283c336e) |
+| Processor "Krisis" (`KRIS`) created from the official factory | [`0xe2891e…8d0e`](https://web3.okx.com/explorer/x-layer/evm/tx/0xe2891e388c30d5e15eb239e044dca07162ed0977093839a2a964673143598d0e) → [`0xa0DFB9…36Fc`](https://web3.okx.com/explorer/x-layer/evm/address/0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc) |
+| C1 encoder taped out (circuit 1) | [`0x92893d…3975`](https://web3.okx.com/explorer/x-layer/evm/tx/0x92893d49ce8ae6c29b2165a9ea9d781f3b2d33bcee894b245fd3df92875c3975) |
+| C2 detector, the trained net (circuit 2) | [`0x3bff8c…ff0c`](https://web3.okx.com/explorer/x-layer/evm/tx/0x3bff8c5e5f268f6eff739d6cc326a4c3d053c225689262b4ecf800b4cbcbff0c) |
+| C3 deployer latch (circuit 3) | [`0xd52b8f…1913`](https://web3.okx.com/explorer/x-layer/evm/tx/0xd52b8f9660b0b88743ed03c99d9e1d80030b02fd94db17dcae02213489b11913) |
+| C4 verdict (circuit 4) | [`0x5d0a41…f161`](https://web3.okx.com/explorer/x-layer/evm/tx/0x5d0a418a75a0b732005efa34be2abcfe81957886079c5b160fcec6c56477f161) |
+| KrisisGuard deployed | [`0xa66f9D…4210`](https://web3.okx.com/explorer/x-layer/evm/address/0xa66f9DbCb28695Dd786c384a16C39544311a4210) |
+| TapeSend alert container opened | [`0x2e3be7…ed92`](https://web3.okx.com/explorer/x-layer/evm/tx/0x2e3be78798b31c3ec48abb7e54d736926edcee17f9319d35099d08a1b689ed92) |
+| Seed model scored 815 / 914 and crowned detector, in one tx | [`0x0186f0…9fee`](https://web3.okx.com/explorer/x-layer/evm/tx/0x0186f065d69062dba9088f7cdd0c979ffcc426f457a5247a07ca1279115f9fee) |
+| Flag 1: honeypot `0x5697…69bd`, deployer marked, TapeSend message 0 | [`0xd026c4…208c`](https://web3.okx.com/explorer/x-layer/evm/tx/0xd026c406aabdcda2b9ad7ebfcf8c145064d8cb51e3a0cfe7eed3e345c6d1208c) |
+| Flag 2: honeypot `0x683c…87b2`, its deployer already marked by C3 | [`0x9e2b53…b357`](https://web3.okx.com/explorer/x-layer/evm/tx/0x9e2b533a7e829867fb53f9313aa592a6a090e49aa03ec9a1a36366303df6b357) |
+| Flag 3: rug `0xbc0b…1111`, called by the model from code alone | [`0x811335…82f1`](https://web3.okx.com/explorer/x-layer/evm/tx/0x8113356a44f6c6be5feec12807892ac39d68f3adf0afdf7580c6f922034982f1) |
+| Flag 4: honeypot `0x13e6…7999` | [`0xb5ae37…336e`](https://web3.okx.com/explorer/x-layer/evm/tx/0xb5ae377ed906bfe478bcc803da6a91d296f544eae941aad94e59a468283c336e) |
 | DeWEB site `tape://1.2.501.tape`, activated and paid | [Status page](https://1-2-501.tapekit.org/.tape/status) |
 
 All addresses: [`contracts/deployments/196.json`](../contracts/deployments/196.json).

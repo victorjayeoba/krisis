@@ -29,7 +29,7 @@ Values marked **TBD (Gate 1)** must be confirmed from TapeOut docs, the Telegram
 |---|---|
 | Chain | X Layer mainnet, chain id **196** |
 | RPC | `https://rpc.xlayer.tech` (add a backup RPC: **TBD**) |
-| Explorer | OKLink X Layer |
+| Explorer | OKX Explorer (X Layer) |
 | Gas token | OKB |
 | TapeOut processor | OrderGuard `0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355` per other teams, **unverified, TBD (Gate 1)** |
 | Processor ABI | `eval(...)`, `step(uint256,bytes,bytes)` per Forgeout, **exact signatures TBD (Gate 1)** |
