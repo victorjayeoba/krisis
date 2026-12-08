@@ -20,6 +20,7 @@
 </p>
 
 <p align="center">
+  <a href="docs/JUDGES.md"><b>Judge it in 5 minutes</b></a> ·
   <a href="#try-it-in-one-minute">Try it</a> ·
   <a href="#for-judges">For judges</a> ·
   <a href="docs/BACKTEST.md">Backtest</a> ·
@@ -97,6 +98,8 @@ Feed and Alerts are from X Layer mainnet: three real scam tokens flagged by the 
 
 ## For judges
 
+Short on time? The [5-minute judging guide](docs/JUDGES.md) has a click path, every mainnet transaction and copy-paste checks.
+
 | Criterion | What we built | Proof |
 | --- | --- | --- |
 | **User value and commercial potential** | 9 in 10 tokens launched against WOKB on PotatoSwap and UniV2 went bad. Krisis blocks them before the buy, free to read and paid to enforce. | [Backtest](docs/BACKTEST.md), [Business](#business) |
@@ -120,6 +123,23 @@ Feed and Alerts are from X Layer mainnet: three real scam tokens flagged by the 
 | All addresses | [`contracts/deployments/196.json`](contracts/deployments/196.json) |
 | Built | Everything in this repo was built during the event (first commit Dec 3, 2026) |
 
+### Proof on X Layer mainnet
+
+| Step | Transaction |
+| --- | --- |
+| Processor `KRIS` created from the official factory | [`0xe2891e…8d0e`](https://www.oklink.com/x-layer/tx/0xe2891e388c30d5e15eb239e044dca07162ed0977093839a2a964673143598d0e) |
+| C1 to C4 taped out | [C1](https://www.oklink.com/x-layer/tx/0x92893d49ce8ae6c29b2165a9ea9d781f3b2d33bcee894b245fd3df92875c3975) · [C2](https://www.oklink.com/x-layer/tx/0x3bff8c5e5f268f6eff739d6cc326a4c3d053c225689262b4ecf800b4cbcbff0c) · [C3](https://www.oklink.com/x-layer/tx/0xd52b8f9660b0b88743ed03c99d9e1d80030b02fd94db17dcae02213489b11913) · [C4](https://www.oklink.com/x-layer/tx/0x5d0a418a75a0b732005efa34be2abcfe81957886079c5b160fcec6c56477f161) |
+| TapeSend alert container opened | [`0x2e3be7…ed92`](https://www.oklink.com/x-layer/tx/0x2e3be78798b31c3ec48abb7e54d736926edcee17f9319d35099d08a1b689ed92) |
+| Seed model scored 815 / 914 onchain and crowned detector | [`0x0186f0…9fee`](https://www.oklink.com/x-layer/tx/0x0186f065d69062dba9088f7cdd0c979ffcc426f457a5247a07ca1279115f9fee) |
+| Scam flags, each posting a TapeSend alert | [1](https://www.oklink.com/x-layer/tx/0xd026c406aabdcda2b9ad7ebfcf8c145064d8cb51e3a0cfe7eed3e345c6d1208c) · [2](https://www.oklink.com/x-layer/tx/0x9e2b533a7e829867fb53f9313aa592a6a090e49aa03ec9a1a36366303df6b357) · [3](https://www.oklink.com/x-layer/tx/0x8113356a44f6c6be5feec12807892ac39d68f3adf0afdf7580c6f922034982f1) · [4](https://www.oklink.com/x-layer/tx/0xb5ae377ed906bfe478bcc803da6a91d296f544eae941aad94e59a468283c336e) |
+
+Run the trained model on the processor yourself. Test sample 50 is a scam, and the chip agrees:
+
+```bash
+cast call 0xa0DFB9fCC31637CC4e6867D549b59B9236eB36Fc 'eval(uint256,bytes)(bytes)' 2 0x80c31e --rpc-url https://rpc.xlayer.tech
+# 0x03: caution and scam
+```
+
 ## The problem
 
 Scam tokens drain buyers on every EVM chain: honeypots you can buy but never sell, hidden mints, blacklists, 99% sell taxes, and the slow rug that looks fine on day one.
@@ -130,7 +150,7 @@ The warnings people rely on today come from servers: closed models whose answers
 
 - **The first trained ML model running as a TapeOut circuit**, as far as we know: a 21-input ternary neural network, 1,389 NAND gates, with 0 mismatches against the real TapeOut processor on 60 real token vectors.
 - **The first open market for detector circuits.** Anyone tapes out a better model. ModelMarket scores it onchain against a public labelled test set. If it wins, it becomes the guard's detector and its author earns half of all swap fees.
-- **Among the first apps on X Layer to use TapeSend.** When we started building, the TapeSend hub on X Layer had never carried a message. Every Krisis scam flag posts a public alert to it. First two on mainnet: [honeypot](https://www.oklink.com/x-layer/tx/0xb5ae377ed906bfe478bcc803da6a91d296f544eae941aad94e59a468283c336e), [rug](https://www.oklink.com/x-layer/tx/0x0456fec0e710025033057901e85dea598cb34bd2ca6c42e0ceee9309dcb4d031).
+- **Among the first apps on X Layer to use TapeSend.** When we started building, the TapeSend hub on X Layer had never carried a message. Every Krisis scam flag posts a public alert to it: the [first](https://www.oklink.com/x-layer/tx/0xd026c406aabdcda2b9ad7ebfcf8c145064d8cb51e3a0cfe7eed3e345c6d1208c) flagged a honeypot, the [third](https://www.oklink.com/x-layer/tx/0x8113356a44f6c6be5feec12807892ac39d68f3adf0afdf7580c6f922034982f1) a rug the model called from code alone.
 - **A model that sees the slow rug.** In the backtest, the model alone called 11 rugs before they happened, and 10 of them were still sellable at launch. A sell test passes those tokens. Krisis read their code.
 
 ## How it works
@@ -198,7 +218,7 @@ Method, limits and every token: [docs/BACKTEST.md](docs/BACKTEST.md). Reproducib
 | **Own processor** | "Krisis" (`KRIS`), launched from the official processor factory. The chipset has its own fab line. |
 | **Circuits with `eval`** | C1, C2 and C4 decide every verdict. Any verdict can be replayed on the processor. |
 | **Circuits with `step`** | C3 keeps one latch per deployer, a memory nobody can erase. |
-| **TapeSend** | Live on mainnet. The guard holds the C4 NFT and opens its container. Every scam flag posts a public TAP-10 message to the Krisis inbox: the [honeypot flag](https://www.oklink.com/x-layer/tx/0xb5ae377ed906bfe478bcc803da6a91d296f544eae941aad94e59a468283c336e) and the [rug flag](https://www.oklink.com/x-layer/tx/0x0456fec0e710025033057901e85dea598cb34bd2ca6c42e0ceee9309dcb4d031). |
+| **TapeSend** | Live on mainnet. The guard holds the C4 NFT and opens its container. Every scam flag posts a public TAP-10 message to the Krisis inbox: a [honeypot flag](https://www.oklink.com/x-layer/tx/0xd026c406aabdcda2b9ad7ebfcf8c145064d8cb51e3a0cfe7eed3e345c6d1208c) and a [rug flag](https://www.oklink.com/x-layer/tx/0x8113356a44f6c6be5feec12807892ac39d68f3adf0afdf7580c6f922034982f1). [Read the inbox](https://usekrisis.vercel.app/alerts). |
 | **ModelMarket** | Scores submitted detector circuits with `eval` over 457 public test samples onchain. The winner becomes the detector. |
 | **DeWEB + TapeKit** | The whole app is published onchain into circuit #1's container and bound to `tape://1.2.501.tape`. Open it at [1-2-501.tapekit.org](https://1-2-501.tapekit.org/). |
 
