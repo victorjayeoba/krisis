@@ -37,10 +37,10 @@ export default function AlertsPage() {
                 Block {a.block.toLocaleString("en")}
               </a>
             </div>
-            <p className="mt-3 font-heading text-[26px] leading-tight font-light break-words">
+            <p className="mt-3 font-heading text-[26px] leading-tight font-light wrap-anywhere">
               {a.subject}
             </p>
-            <p className="mt-3 text-[15px] leading-relaxed break-words whitespace-pre-line text-white/60">
+            <p className="mt-3 text-[15px] leading-relaxed wrap-anywhere whitespace-pre-line text-white/60">
               {a.body}
             </p>
           </li>

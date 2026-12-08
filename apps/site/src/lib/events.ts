@@ -34,24 +34,14 @@ export async function decisions(onRows?: OnRows<Decision>): Promise<Decision[]> 
       }));
   };
   const window = async (fromBlock: bigint, toBlock: bigint) => {
-    const [d, f] = await Promise.all([
-      client.getContractEvents({
-        address: deployment.guard,
-        abi: krisisGuardAbi,
-        eventName: "Decision",
-        fromBlock,
-        toBlock,
-      }),
-      client.getContractEvents({
-        address: deployment.guard,
-        abi: krisisGuardAbi,
-        eventName: "Flagged",
-        fromBlock,
-        toBlock,
-      }),
-    ]);
-    f.forEach((l) => flagged.add(l.args.token!.toLowerCase()));
-    return d;
+    const logs = await client.getContractEvents({
+      address: deployment.guard,
+      abi: krisisGuardAbi,
+      fromBlock,
+      toBlock,
+    });
+    for (const l of logs) if (l.eventName === "Flagged") flagged.add(l.args.token!.toLowerCase());
+    return logs.filter((l): l is Log => l.eventName === "Decision");
   };
   // Every flag also posts an alert, so the alert blocks give the flagged rows in a few calls.
   // The full scan then fills in every other verdict.
